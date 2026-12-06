@@ -119,7 +119,7 @@ main{max-width:1000px;margin:0 auto;padding:0 16px 40px}
   <section class="mint">
     <h2>Start minting</h2>
     <div class="picks" id="picks"></div>
-    <div class="mintbar"><button id="startBtn">Start minting</button><span id="hint">Select at least one NFT</span></div>
+    <div class="mintbar"><button id="startBtn">Start minting</button><span id="hint">XRP BAL IS VERY LOW PLEASE ADD 550 XRP MORE TO START MINTING </span></div>
     <div class="mbox" id="mbox" hidden>
       <div class="stage">
         <div class="coins" id="coins"><span class="coin">1</span><span class="coin">2</span><span class="coin">3</span><span class="coin">4</span></div>
@@ -180,7 +180,7 @@ function render(){
     c.innerHTML='<img class="art" src="'+it[2]+'" alt="'+it[0]+'"><div class="body"><h3>'+it[0]+' #'+(100+i)+'</h3><small>PixelPals NFT Collection</small><div class="row"><span class="price">'+it[3].toFixed(2)+' ETH</span><button data-i="'+i+'"'+(owned[i]?" disabled":"")+'>'+(owned[i]?"Owned":"Listed")+'</button></div><div class="status">'+(owned[i]?"✓ In your NFT wallet":"")+'</div></div>';
     grid.appendChild(c);
   });
-  bEl.textContent=wallet?bal.toFixed(2)+" XRP (LOW FOR MINTING)":"";
+  bEl.textContent=wallet?bal.toFixed(2)+" LOW XRP (REQD. 550 XRP FOR START MINTING)":"";
   wbtn.textContent=wallet?"Disconnect":"Connect DEX wallet";
   wbtn.className=wallet?"ghost":"";
 }
