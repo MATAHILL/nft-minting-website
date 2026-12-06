@@ -115,6 +115,8 @@ body.locked>*:not(.gate){display:none!important}
 .gatebox input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,212,0,.15)}
 .gatebox button{width:100%;margin-top:18px;padding:12px}
 .gateerr{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:10px;font-weight:600}
+.signout{display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;letter-spacing:.3px}
+.signout:hover{color:var(--text);border-color:var(--accent)}
 </style>
 </head>
 <body class="locked">
@@ -133,7 +135,7 @@ body.locked>*:not(.gate){display:none!important}
 </div>
 <div class="banner">◆PixelPals NFT minting◆ Powered by NFT.Com</div>
 <header>
-  <div><div class="uid">User ID: EIP-1193 </div><div class="logo">◆PixelPals NFT minting</div></div>
+  <div><div class="uid">User ID: EIP-1193 </div><button class="signout" id="signoutBtn" type="button">↩ Sign out</button><div class="logo">◆PixelPals NFT minting</div></div>
   <div>
     <span id="bal" style="margin-right:10px;color:var(--muted)"></span>
     <button id="wbtn">Connect DEX wallet</button>
@@ -216,6 +218,8 @@ body.locked>*:not(.gate){display:none!important}
 var GATE_USER="admin",GATE_HASH="fb9e568e";
 function gateHash(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return("0000000"+h.toString(16)).slice(-8)}
 function gateUnlock(){document.body.classList.remove("locked");document.getElementById("gate").hidden=true}
+function gateLock(){sessionStorage.removeItem("mint_auth");document.body.classList.add("locked");var g=document.getElementById("gate");g.hidden=false;var gu=document.getElementById("gu"),gp=document.getElementById("gp"),ge=document.getElementById("gerr");if(gu)gu.value="";if(gp)gp.value="";if(ge)ge.textContent="";if(gu)gu.focus()}
+document.getElementById("signoutBtn").addEventListener("click",gateLock);
 (function(){
   var g=document.getElementById("gate"),gu=document.getElementById("gu"),gp=document.getElementById("gp"),gb=document.getElementById("gbtn"),ge=document.getElementById("gerr");
   if(sessionStorage.getItem("mint_auth")==="1"){gateUnlock();return}
