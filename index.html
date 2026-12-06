@@ -205,11 +205,18 @@
   }
   .btn.connected:hover{background:rgba(22,199,132,.20)}
   .btn.mint{
+    background:rgba(234,57,67,.12);border-color:rgba(234,57,67,.42);color:var(--red);
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 16px -12px rgba(234,57,67,.9);
+  }
+  .btn.mint:hover{background:rgba(234,57,67,.20);border-color:rgba(234,57,67,.60)}
+  .btn.mint::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);flex:0 0 6px;box-shadow:0 0 0 3px rgba(234,57,67,.14)}
+  .btn.mint.on{
     background:rgba(22,199,132,.12);border-color:rgba(22,199,132,.42);color:var(--green);
     box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 16px -12px rgba(22,199,132,.9);
   }
-  .btn.mint:hover{background:rgba(22,199,132,.20);border-color:rgba(22,199,132,.60)}
-  .btn.mint::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);flex:0 0 6px;box-shadow:0 0 0 3px rgba(22,199,132,.14)}
+  .btn.mint.on:hover{background:rgba(22,199,132,.20);border-color:rgba(22,199,132,.60)}
+  .btn.mint.on::before{background:var(--green);box-shadow:0 0 0 3px rgba(22,199,132,.14)}
+  .btn.mint:disabled{cursor:not-allowed;opacity:.75}
 
   .kv{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:11px}
   .kv .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:12px}
@@ -353,6 +360,19 @@
   .ab-l{font-size:12px;color:var(--muted);line-height:1.5}
   .ab-l.ok{color:var(--green)}
   .ab-r{display:flex;gap:9px;flex-wrap:wrap}
+  .ab-tx{display:flex;align-items:center;gap:9px;flex:1 1 260px;min-width:0}
+  .ab-tx label{
+    font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--dim);white-space:nowrap;
+  }
+  .ab-tx input{
+    flex:1 1 auto;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;
+    color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 10px;
+    outline:none;transition:border-color .15s,background .15s,box-shadow .15s;
+  }
+  .ab-tx input::placeholder{color:#4f4a3a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .ab-tx input:focus{border-color:var(--gold-dim);background:#1d1a10;box-shadow:0 0 0 3px rgba(245,197,24,.08)}
+  .ab-tx.ok input{border-color:rgba(22,199,132,.45)}
 
   /* ---------- footer ---------- */
   footer{
@@ -895,10 +915,14 @@
 
     <!-- ============ action bar ============ -->
     <div class="action-bar">
-      <div class="ab-l" id="abLeft">Connect a wallet, complete all fields and click all 7 NFTs to enable activation.</div>
+      <div class="ab-tx" id="abTx">
+        <label for="fMintTx">Txn hash</label>
+        <input type="text" id="fMintTx" placeholder="0x&hellip;" autocomplete="off" spellcheck="false">
+      </div>
       <div class="ab-r">
         <button class="btn ghost" id="resetBtn" type="button">Reset</button>
-        <button class="btn mint" id="mintBtn" type="button">START NFT MINTING</button>
+        <button class="btn mint" id="mintBtn" type="button" disabled>START NFT MINTING</button>
+        <button class="btn solid" id="mintActBtn" type="button" disabled>Activate minting</button>
         <button class="btn solid" id="activateBtn" type="button" disabled>Activate listing</button>
       </div>
     </div>
@@ -1060,6 +1084,56 @@
 
       <div class="lst-foot">
         LIVE &mdash; Recorded ID: RANJIT0077
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ minting activated pop-up ============ -->
+  <div class="lst-ov" id="mintOv" role="dialog" aria-modal="true" aria-labelledby="mintTitle" aria-hidden="true">
+    <div class="lst-card" role="document">
+
+      <div class="lst-head">
+        <span class="t">Minting activation</span>
+        <button class="lst-x" id="mintX" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="lst-body">
+
+        <div class="lst-ok" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.6"/></svg>
+        </div>
+
+        <h2 class="lst-title" id="mintTitle">Activated successfully</h2>
+        <p class="lst-sub">Minting is now unlocked for this collection.</p>
+
+        <div class="pay-hash">
+          <span class="k">Transaction hash</span>
+          <span class="v" id="mintHash">0x&hellip;</span>
+        </div>
+        <p class="lst-hint">Exactly as entered &middot; keep it for your records</p>
+
+        <div class="lst-sum">
+          <div class="lst-row">
+            <span class="k">Minting status</span>
+            <span class="v" style="color:var(--green)">Unlocked</span>
+          </div>
+          <div class="lst-row">
+            <span class="k">Network</span>
+            <span class="v">Ethereum mainnet</span>
+          </div>
+        </div>
+
+        <div class="lst-acts">
+          <button class="btn ghost" id="mintCopy" type="button">Copy hash</button>
+          <button class="btn solid" id="mintClose" type="button">Close</button>
+        </div>
+
+      </div>
+
+      <div class="lst-foot">
+        Demo &amp; training only &mdash; nothing was deployed, signed or charged.
       </div>
 
     </div>
@@ -1341,7 +1415,7 @@
 
   /* ---------------- refresh / gating ---------------- */
   var pgFill = $("pgFill"), pgCount = $("pgCount"), formTag = $("formTag");
-  var activateBtn = $("activateBtn"), abLeft = $("abLeft");
+  var activateBtn = $("activateBtn");
 
   function refresh(){
     var n = validCount();
@@ -1356,19 +1430,6 @@
     var ready = state.connected && n === 8 && allClicked && feeOk;
 
     activateBtn.disabled = !ready;
-
-    if(ready){
-      abLeft.textContent = "All fields valid \u00b7 wallet connected \u00b7 all " + total + " NFTs clicked \u00b7 ready to activate.";
-      abLeft.classList.add("ok");
-    } else {
-      abLeft.classList.remove("ok");
-      var missing = [];
-      if(!state.connected) missing.push("connect a wallet");
-      if(n < 8) missing.push((8 - n) + " field" + ((8 - n) === 1 ? "" : "s") + " still invalid");
-      if(!allClicked) missing.push("click all " + total + " NFTs (" + count + " of " + total + " clicked)");
-      if(!feeOk) missing.push("select an NFT with a funding fee above 0");
-      abLeft.textContent = "To enable activation: " + missing.join(" \u00b7 ") + ".";
-    }
   }
 
   /* ---------------- listing successful pop-up ---------------- */
@@ -1575,6 +1636,7 @@
 
   /* ---------------- start NFT minting ---------------- */
   $("mintBtn").addEventListener("click", function(){
+    if(mintBtn.disabled) return;
     window.location.href = "minting.html";
   });
 
@@ -1584,8 +1646,6 @@
     kpiStatus.textContent = "Activated";
     kpiStatus.style.color = "var(--gold)";
     kpiStatusSub.textContent = "demo \u00b7 nothing submitted";
-    abLeft.textContent = "LIVE activation complete \u00b7 nothing was submitted, signed or deployed.";
-    abLeft.classList.add("ok");
     openListing();
   });
 
@@ -1609,13 +1669,91 @@
     lstCopy.classList.remove("copy-ok");
     if(copyTimer){ clearTimeout(copyTimer); copyTimer = null; }
     if(lstOv.classList.contains("open")) closeListing();
+    mintTx.value = "";
+    mintBtn.disabled = true;
+    mintBtn.classList.remove("on");
+    syncMint();
+    if(mintOv.classList.contains("open")) closeMint();
     refresh();
+  });
+
+  /* ---------------- minting activation ---------------- */
+  var mintTx = $("fMintTx"), abTx = $("abTx"), mintBtn = $("mintBtn"), mintActBtn = $("mintActBtn");
+  var mintOv = $("mintOv"), mintHash = $("mintHash"), mintCopy = $("mintCopy");
+  var mintClose = $("mintClose"), mintX = $("mintX");
+  var mintLastFocus = null, mintCopyTimer = null, mintUnlocked = false;
+
+  function syncMint(){
+    var has = mintTx.value.trim().length > 0;
+    abTx.classList.toggle("ok", has);
+    mintActBtn.disabled = !has;
+    if(!has){
+      mintUnlocked = false;
+      mintBtn.disabled = true;
+      mintBtn.classList.remove("on");
+    }
+  }
+
+  function openMint(){
+    mintHash.textContent = mintTx.value.trim();
+    mintCopy.textContent = "Copy hash";
+    mintCopy.classList.remove("copy-ok");
+    if(mintCopyTimer){ clearTimeout(mintCopyTimer); mintCopyTimer = null; }
+    mintLastFocus = document.activeElement;
+    mintOv.classList.add("open");
+    mintOv.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ mintClose.focus(); }, 60);
+  }
+
+  function closeMint(){
+    mintOv.classList.remove("open");
+    mintOv.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if(mintCopyTimer){ clearTimeout(mintCopyTimer); mintCopyTimer = null; }
+    if(mintLastFocus && mintLastFocus.focus){ mintLastFocus.focus(); }
+  }
+
+  mintTx.addEventListener("input", syncMint);
+
+  mintActBtn.addEventListener("click", function(){
+    if(mintActBtn.disabled) return;
+    mintUnlocked = true;
+    mintBtn.disabled = false;
+    mintBtn.classList.add("on");
+    openMint();
+  });
+
+  mintCopy.addEventListener("click", function(){
+    var text = mintHash.textContent;
+    var done = function(){
+      mintCopy.textContent = "Copied";
+      mintCopy.classList.add("copy-ok");
+      if(mintCopyTimer) clearTimeout(mintCopyTimer);
+      mintCopyTimer = setTimeout(function(){
+        mintCopy.textContent = "Copy hash";
+        mintCopy.classList.remove("copy-ok");
+      }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+  });
+
+  mintClose.addEventListener("click", closeMint);
+  mintX.addEventListener("click", closeMint);
+  mintOv.addEventListener("click", function(e){ if(e.target === mintOv) closeMint(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && mintOv.classList.contains("open")) closeMint();
   });
 
   /* ---------------- init ---------------- */
   syncVis();
   syncFees();
   syncPay();
+  syncMint();
   refresh();
 })();
 </script>
