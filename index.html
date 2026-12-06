@@ -204,6 +204,12 @@
     box-shadow:none;
   }
   .btn.connected:hover{background:rgba(22,199,132,.20)}
+  .btn.mint{
+    background:rgba(22,199,132,.12);border-color:rgba(22,199,132,.42);color:var(--green);
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 16px -12px rgba(22,199,132,.9);
+  }
+  .btn.mint:hover{background:rgba(22,199,132,.20);border-color:rgba(22,199,132,.60)}
+  .btn.mint::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);flex:0 0 6px;box-shadow:0 0 0 3px rgba(22,199,132,.14)}
 
   .kv{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:11px}
   .kv .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:12px}
@@ -892,10 +898,8 @@
       <div class="ab-l" id="abLeft">Connect a wallet, complete all fields and click all 7 NFTs to enable activation.</div>
       <div class="ab-r">
         <button class="btn ghost" id="resetBtn" type="button">Reset</button>
+        <button class="btn mint" id="mintBtn" type="button">START NFT MINTING</button>
         <button class="btn solid" id="activateBtn" type="button" disabled>Activate listing</button>
-<button onclick="window.location.href='page2.html'">
-    START MINTING
-</button>
       </div>
     </div>
 
@@ -1567,6 +1571,11 @@
     payTx.closest(".field").classList.remove("ok","bad");
     syncPay();
     if(payOv.classList.contains("open")) closePay();
+  });
+
+  /* ---------------- start NFT minting ---------------- */
+  $("mintBtn").addEventListener("click", function(){
+    window.location.href = "minting.html";
   });
 
   /* ---------------- activate / reset ---------------- */
