@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binance NFT activation page — &amp; LIVE</title>
+<meta name="description" content="NFT activation and listing page demo: connect a wallet, register a collection, select NFTs and review the funding fee. Demo and training only.">
+<style>
+  :root{
+    --bg:#0b0a06;
+    --panel:#14120b;
+    --panel-2:#191710;
+    --panel-3:#1f1c12;
+    --line:#2b2618;
+    --line-soft:#211d12;
+    --text:#f3f0e4;
+    --muted:#a89f86;
+    --dim:#6f6853;
+    --gold:#f5c518;
+    --gold-2:#ffd94a;
+    --gold-dim:#8a6f0d;
+    --green:#16c784;
+    --red:#ea3943;
+    --amber:#f0a020;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ---------- ambient background ---------- */
+  .bg-glow{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(70% 50% at 78% -6%,rgba(245,197,24,.13),transparent 62%),
+      radial-gradient(55% 45% at 6% 8%,rgba(245,197,24,.05),transparent 60%),
+      linear-gradient(180deg,rgba(11,10,6,0) 0%,rgba(11,10,6,.55) 62%,var(--bg) 100%);
+  }
+  .bg-grid{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.30;
+    background-image:
+      linear-gradient(rgba(245,197,24,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(245,197,24,.055) 1px,transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(90% 70% at 70% 0%,#000 0%,rgba(0,0,0,.35) 55%,transparent 85%);
+    mask-image:radial-gradient(90% 70% at 70% 0%,#000 0%,rgba(0,0,0,.35) 55%,transparent 85%);
+  }
+  .page{position:relative;z-index:1}
+
+  /* ---------- demo banner ---------- */
+  .demo-bar{
+    background:repeating-linear-gradient(135deg,#2a2200,#2a2200 12px,#332a00 12px,#332a00 24px);
+    border-bottom:1px solid #4d3f00;color:var(--gold);
+    font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    text-align:center;padding:9px 16px;line-height:1.5;
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;
+  }
+  .demo-bar .pb-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 6px;animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  /* ---------- header ---------- */
+  header{
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(20,18,11,.94),rgba(11,10,6,.90));
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  }
+  .head-in{
+    max-width:1240px;margin:0 auto;padding:18px 24px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .mark{
+    width:44px;height:44px;flex:0 0 44px;border-radius:10px;
+    background:linear-gradient(160deg,var(--gold-2),var(--gold) 55%,#c99b06);
+    color:#1a1503;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:12px;letter-spacing:.06em;
+    box-shadow:0 0 0 1px rgba(245,197,24,.35),0 6px 18px -8px rgba(245,197,24,.55);
+  }
+  .brand h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  .brand p{margin:3px 0 0;font-size:12px;color:var(--muted);letter-spacing:.01em}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--line);background:var(--panel-2);
+    border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  }
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--dim)}
+  .chip.on{color:var(--green);border-color:rgba(22,199,132,.35);background:rgba(22,199,132,.08)}
+  .chip.on .dot{background:var(--green);box-shadow:0 0 0 3px rgba(22,199,132,.16)}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1240px;margin:0 auto;padding:24px}
+  .kpis{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;
+  }
+  .kpi{
+    border:1px solid var(--line);background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border-radius:10px;padding:13px 15px;position:relative;overflow:hidden;
+  }
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);opacity:.55}
+  .kpi .k{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .kpi .v{margin-top:5px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+  .kpi .v.gold{color:var(--gold)}
+  .kpi .s{margin-top:2px;font-size:11px;color:var(--muted)}
+
+  .grid-23{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin-bottom:24px}
+  .eq > section{display:flex;flex-direction:column}
+  .eq > section > .panel{flex:1}
+
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+  .sec-head h2,.sec-head h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--text)}
+  .sec-head .sec-note{font-size:11px;color:var(--dim);letter-spacing:.02em}
+  .sec-head .tag-gif{height:30px;width:auto;display:block;flex:0 0 auto;align-self:center;border-radius:3px}
+  @media (max-width:640px){.sec-head .tag-gif{height:15px}}
+
+  .panel{
+    border:1px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden;
+    box-shadow:0 1px 0 rgba(255,255,255,.02) inset;
+  }
+  .panel-title{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 15px;border-bottom:1px solid var(--line-soft);
+    background:linear-gradient(180deg,var(--panel-3),var(--panel-2));
+    font-size:11px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--muted);
+  }
+  .panel-title .r{font-size:10px;color:var(--dim);letter-spacing:.08em;font-weight:600}
+  .panel-body{padding:15px}
+
+  /* ---------- steps ---------- */
+  ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  ol.steps li{
+    position:relative;padding:0 0 15px 34px;counter-increment:s;
+  }
+  ol.steps li:last-child{padding-bottom:0}
+  ol.steps li::before{
+    content:counter(s);position:absolute;left:0;top:0;
+    width:22px;height:22px;border-radius:50%;
+    border:1px solid var(--gold-dim);background:rgba(245,197,24,.10);
+    color:var(--gold);font-family:var(--mono);font-size:11px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  ol.steps li::after{
+    content:"";position:absolute;left:10.5px;top:26px;bottom:2px;width:1px;background:var(--line);
+  }
+  ol.steps li:last-child::after{display:none}
+  .st-t{margin:0;font-size:13px;font-weight:650;color:var(--text)}
+  .st-d{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.55}
+  code{
+    font-family:var(--mono);font-size:11.5px;background:var(--panel-3);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--gold-2);
+  }
+
+  /* ---------- wallet ---------- */
+  .wallet-state{
+    display:flex;align-items:center;gap:11px;padding:12px;
+    border:1px solid var(--line);border-radius:9px;background:var(--panel-2);
+    margin-bottom:12px;transition:border-color .18s,background .18s;
+  }
+  .wallet-state.is-on{border-color:rgba(22,199,132,.42);background:rgba(22,199,132,.07)}
+  .ws-ico{
+    width:34px;height:34px;flex:0 0 34px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel-3);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:var(--dim);transition:all .18s;
+  }
+  .wallet-state.is-on .ws-ico{
+    border-color:rgba(22,199,132,.5);background:rgba(22,199,132,.14);color:var(--green);
+    box-shadow:0 0 0 4px rgba(22,199,132,.08);
+  }
+  .ws-t{font-size:13px;font-weight:650;line-height:1.3}
+  .wallet-state.is-on .ws-t{color:var(--green)}
+  .ws-s{font-size:11.5px;color:var(--muted);margin-top:1px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border-radius:8px;border:1px solid var(--line);background:var(--panel-3);
+    color:var(--text);font-size:12.5px;font-weight:650;letter-spacing:.01em;
+    padding:10px 16px;cursor:pointer;font-family:inherit;
+    transition:background .15s,border-color .15s,color .15s,transform .06s;
+  }
+  .btn:hover{background:#262214;border-color:#3a3320}
+  .btn:active{transform:translateY(1px)}
+  .btn.solid{
+    background:linear-gradient(180deg,var(--gold-2),var(--gold) 60%,#d9ab08);
+    border-color:#c99b06;color:#1a1503;font-weight:750;
+    box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 6px 16px -10px rgba(245,197,24,.8);
+  }
+  .btn.solid:hover{background:linear-gradient(180deg,#ffe066,var(--gold-2) 60%,#e6b70a)}
+  .btn.solid:disabled{
+    background:var(--panel-3);border-color:var(--line);color:var(--dim);
+    box-shadow:none;cursor:not-allowed;
+  }
+  .btn.ghost{background:transparent}
+  .btn.ghost:hover{background:var(--panel-3)}
+  .btn.wide{width:100%}
+  .btn.connected{
+    background:rgba(22,199,132,.14);border-color:rgba(22,199,132,.45);color:var(--green);
+    box-shadow:none;
+  }
+  .btn.connected:hover{background:rgba(22,199,132,.20)}
+
+  .kv{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:11px}
+  .kv .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:12px}
+  .kv .k{color:var(--dim);letter-spacing:.02em}
+  .kv .v{font-family:var(--mono);font-size:11.5px;color:var(--text);text-align:right;word-break:break-all}
+  .kv .v.mut{color:var(--dim)}
+
+  .hint{
+    margin:12px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted);
+    border-left:2px solid var(--gold-dim);padding-left:10px;
+  }
+  .hint strong{color:var(--text)}
+
+  .alert{
+    margin-top:10px;padding:9px 11px;border-radius:7px;font-size:11.5px;line-height:1.5;
+    border:1px solid rgba(234,57,67,.35);background:rgba(234,57,67,.08);color:#ff9aa1;
+    display:none;
+  }
+  .alert.show{display:block}
+
+  /* ---------- form ---------- */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field.full{grid-column:1/-1}
+  .field label{
+    font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:6px;
+  }
+  .field label .req{color:var(--gold);font-size:11px;line-height:1}
+  .field input[type=text],.field input[type=number]{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;
+    color:var(--text);font-family:var(--mono);font-size:12.5px;padding:9px 11px;
+    outline:none;transition:border-color .15s,background .15s,box-shadow .15s;
+  }
+  .field input::placeholder{color:#4f4a3a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .field input:focus{border-color:var(--gold-dim);background:#1d1a10;box-shadow:0 0 0 3px rgba(245,197,24,.08)}
+  .field.ok input{border-color:rgba(22,199,132,.45)}
+  .field.bad input{border-color:rgba(234,57,67,.55)}
+  .msg{font-size:10.5px;color:var(--dim);min-height:13px;line-height:1.35}
+  .field.ok .msg{color:var(--green)}
+  .field.bad .msg{color:#ff8b93}
+
+  .vis{display:flex;gap:8px}
+  .vis label{
+    flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel-2);border-radius:7px;
+    padding:9px 11px;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);
+    transition:all .15s;
+  }
+  .vis label:hover{border-color:#3a3320}
+  .vis input{accent-color:var(--gold);margin:0}
+  .vis label.sel{border-color:var(--gold-dim);background:rgba(245,197,24,.08);color:var(--gold-2)}
+
+  .progress{margin-top:16px;border-top:1px solid var(--line-soft);padding-top:12px}
+  .pg-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+  .pg-top .n{font-family:var(--mono);color:var(--gold);font-weight:700}
+  .pg-bar{height:5px;border-radius:99px;background:var(--panel-3);overflow:hidden;border:1px solid var(--line-soft)}
+  .pg-fill{height:100%;width:0%;background:linear-gradient(90deg,#c99b06,var(--gold-2));transition:width .25s ease}
+
+  /* ---------- NFT grid ---------- */
+  .nft-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .nft{
+    border:1px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden;
+    transition:border-color .16s,box-shadow .16s,transform .16s;
+  }
+  .nft:hover{border-color:#3a3320}
+  .nft{cursor:pointer}
+  .nft.sel{border-color:var(--gold);box-shadow:0 0 0 1px rgba(245,197,24,.35),0 10px 26px -18px rgba(245,197,24,.9)}
+  .nft-img{position:relative;aspect-ratio:1/1;background:var(--panel-3);overflow:hidden}
+  .nft-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+  .nft:hover .nft-img img{transform:scale(1.035)}
+  .nft-idx{
+    position:absolute;top:8px;left:8px;font-family:var(--mono);font-size:10px;font-weight:700;
+    letter-spacing:.06em;color:var(--gold);background:rgba(11,10,6,.78);
+    border:1px solid rgba(245,197,24,.30);border-radius:4px;padding:2px 6px;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .nft-body{padding:10px 11px 11px}
+  .nft-name{font-size:12px;font-weight:650;line-height:1.3;margin:0 0 2px;color:var(--text)}
+  .nft-meta{font-size:10.5px;color:var(--dim);font-family:var(--mono);letter-spacing:.02em}
+
+  .nft-check{
+    display:flex;align-items:center;gap:7px;margin-top:9px;cursor:pointer;
+    border-top:1px solid var(--line-soft);padding-top:9px;flex-wrap:wrap;
+  }
+  .nft-check input{
+    appearance:none;-webkit-appearance:none;width:15px;height:15px;flex:0 0 15px;
+    border:1px solid #4a432c;border-radius:4px;background:var(--panel-2);
+    cursor:pointer;position:relative;margin:0;transition:all .15s;
+  }
+  .nft-check input:checked{background:var(--gold);border-color:var(--gold)}
+  .nft-check input:checked::after{
+    content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;
+    border:solid #1a1503;border-width:0 2px 2px 0;transform:rotate(45deg);
+  }
+  .nft-check input:focus-visible{outline:2px solid var(--gold-dim);outline-offset:2px}
+  .cb-label{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .nft.sel .cb-label{color:var(--gold-2)}
+  .cb-fee{
+    margin-left:auto;font-family:var(--mono);font-size:10.5px;font-weight:700;
+    color:var(--gold);background:rgba(245,197,24,.10);border:1px solid rgba(245,197,24,.28);
+    border-radius:4px;padding:1px 6px;white-space:nowrap;
+  }
+  .cb-fee[hidden]{display:none}
+
+  /* ---------- funding fee ---------- */
+  .fee-panel{margin-top:16px}
+  .fee-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .fee-note{
+    margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.6;
+    border-left:2px solid var(--gold-dim);padding-left:10px;
+  }
+  .fee-note strong{color:var(--text)}
+  .fee-sum{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    background:var(--panel-2);font-size:12px;
+  }
+  .fee-sum .l{color:var(--muted)}
+  .fee-sum .r{font-family:var(--mono);font-weight:700;color:var(--gold);font-size:13px}
+
+  /* ---------- prose ---------- */
+  .prose p{margin:0 0 12px;font-size:13px;line-height:1.72;color:#d8d3c2}
+  .prose p:last-child{margin-bottom:0}
+  .prose strong{color:var(--text);font-weight:700}
+
+  .note-box{
+    border:1px solid var(--line);border-left:2px solid var(--gold);
+    background:var(--panel-2);border-radius:8px;padding:12px 14px;
+    font-size:12px;line-height:1.65;color:var(--muted);
+  }
+  .note-box strong{color:var(--text)}
+  .note-box.warn{border-left-color:var(--amber);background:rgba(240,160,32,.05)}
+
+  /* ---------- action bar ---------- */
+  .action-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    border:1px solid var(--line);background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border-radius:10px;padding:13px 15px;margin-bottom:24px;
+  }
+  .ab-l{font-size:12px;color:var(--muted);line-height:1.5}
+  .ab-l.ok{color:var(--green)}
+  .ab-r{display:flex;gap:9px;flex-wrap:wrap}
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line);background:rgba(11,10,6,.7);
+    padding:22px 24px 30px;font-size:11.5px;color:var(--dim);line-height:1.7;
+  }
+  .foot-in{max-width:1240px;margin:0 auto}
+  footer strong{color:var(--muted)}
+  .foot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:16px}
+  .foot-grid h4{margin:0 0 5px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .foot-grid p{margin:0;font-size:11.5px;line-height:1.65;color:var(--dim)}
+
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid-23{grid-template-columns:1fr}
+    .nft-grid{grid-template-columns:repeat(3,1fr)}
+    .foot-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    .wrap{padding:16px}
+    .head-in{padding:14px 16px}
+    .form-grid,.fee-grid{grid-template-columns:1fr}
+    .nft-grid{grid-template-columns:repeat(2,1fr)}
+    .kpis{grid-template-columns:1fr 1fr;gap:9px}
+    .kpi .v{font-size:13.5px}
+    .action-bar{flex-direction:column;align-items:stretch}
+    .ab-r .btn{flex:1}
+  }
+
+  /* ---------- listing successful pop-up ---------- */
+  .lst-ov{
+    position:fixed;inset:0;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+    background:rgba(4,3,1,.66);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    opacity:0;visibility:hidden;
+    transition:opacity .18s ease,visibility .18s ease;
+  }
+  .lst-ov.open{opacity:1;visibility:visible}
+
+  .lst-card{
+    width:100%;max-width:404px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-top:2px solid var(--gold);
+    border-radius:10px;
+    box-shadow:0 24px 60px rgba(0,0,0,.62),0 0 0 1px rgba(245,197,24,.05);
+    transform:translateY(10px) scale(.985);
+    transition:transform .2s cubic-bezier(.2,.8,.3,1);
+    overflow:hidden;
+  }
+  .lst-ov.open .lst-card{transform:translateY(0) scale(1)}
+
+  .lst-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 14px;border-bottom:1px solid var(--line-soft);
+    background:var(--panel-2);
+  }
+  .lst-head .t{
+    font-size:10.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--gold);
+  }
+  .lst-x{
+    border:0;background:transparent;color:var(--dim);cursor:pointer;
+    font-size:17px;line-height:1;padding:2px 4px;border-radius:5px;
+    font-family:inherit;transition:color .15s,background .15s;
+  }
+  .lst-x:hover{color:var(--text);background:var(--panel-3)}
+
+  .lst-body{padding:20px 18px 16px;text-align:center}
+
+  .lst-ok{
+    width:52px;height:52px;border-radius:50%;margin:0 auto 12px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(22,199,132,.12);
+    border:1px solid rgba(22,199,132,.42);
+    box-shadow:0 0 0 6px rgba(22,199,132,.05);
+    color:var(--green);
+  }
+  .lst-ok svg{width:26px;height:26px;display:block}
+
+  .lst-title{
+    margin:0 0 3px;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text);
+  }
+  .lst-sub{font-size:11.5px;color:var(--dim);margin:0 0 15px}
+
+  .lst-code{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--panel-3);border:1px solid var(--line);
+    border-radius:8px;padding:11px 12px;margin-bottom:6px;
+  }
+  .lst-code .k{
+    font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--dim);
+  }
+  .lst-code .v{
+    font-family:var(--mono);font-size:13.5px;font-weight:700;
+    color:var(--gold);letter-spacing:.02em;
+  }
+  .lst-hint{font-size:10.5px;color:var(--dim);margin:0 0 15px}
+
+  .lst-sum{
+    text-align:left;border-top:1px solid var(--line-soft);
+    padding-top:12px;margin-bottom:15px;
+  }
+  .lst-row{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    padding:5px 0;font-size:12px;
+  }
+  .lst-row .k{color:var(--dim);flex:0 0 auto;font-size:11.5px}
+  .lst-row .v{
+    color:var(--text);text-align:right;font-weight:600;
+    overflow-wrap:anywhere;
+  }
+  .lst-row .v.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .lst-row .v.gold{color:var(--gold)}
+  .lst-nfts{
+    display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;
+  }
+  .lst-pill{
+    font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:20px;
+    background:rgba(245,197,24,.10);border:1px solid rgba(245,197,24,.26);
+    color:var(--gold-2);white-space:nowrap;
+  }
+
+  .lst-acts{display:flex;gap:8px}
+  .lst-acts .btn{flex:1;padding:9px 12px;font-size:12px}
+  .btn.copy-ok{
+    background:rgba(22,199,132,.14);border-color:rgba(22,199,132,.45);color:var(--green);
+  }
+
+  .lst-foot{
+    padding:9px 14px;border-top:1px solid var(--line-soft);
+    background:var(--panel-2);text-align:center;
+    font-size:10px;color:var(--dim);line-height:1.45;
+  }
+
+  @media (max-width:420px){
+    .lst-body{padding:16px 14px 13px}
+    .lst-ok{width:46px;height:46px;margin-bottom:10px}
+    .lst-ok svg{width:23px;height:23px}
+    .lst-title{font-size:15px}
+    .lst-code .v{font-size:12px}
+  }
+
+  /* ---------- payment verification ---------- */
+  .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pay-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft);
+  }
+  .pay-hint{font-size:11.5px;color:var(--muted);line-height:1.5;flex:1 1 240px}
+  .pay-hint.ok{color:var(--green)}
+  .pay-bar .btn{flex:0 0 auto}
+  .pay-hash{
+    display:block;text-align:left;
+    background:var(--panel-3);border:1px solid var(--line);border-radius:8px;
+    padding:10px 11px;margin-bottom:6px;
+  }
+  .pay-hash .k{
+    display:block;font-size:9.5px;font-weight:700;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--dim);margin-bottom:5px;
+  }
+  .pay-hash .v{
+    display:block;font-family:var(--mono);font-size:11.5px;font-weight:700;
+    color:var(--gold);line-height:1.5;overflow-wrap:anywhere;word-break:break-all;
+  }
+  @media (max-width:720px){
+    .pay-grid{grid-template-columns:1fr}
+    .pay-bar .btn{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+
+<div class="page">
+
+  <div class="demo-bar">
+    <span class="pb-dot"></span>
+    BINANCE NFT ACTIVATION AND LISTING TERMINAL<span class="pb-dot"></span>
+  </div>
+
+  <header>
+    <div class="head-in">
+      <div class="mark">NFT</div>
+      <div class="brand">
+        <h1>BINANCE NFT LISTING TERMINAL</h1>
+        <p>Binance NFT activation and listing</p>
+      </div>
+      <div class="head-right">
+        <span class="chip" id="headChip"><span class="dot"></span><span id="headChipTxt">Wallet READY TO CONNECT</span></span>
+        <span class="chip"><span class="dot" style="background:var(--gold)"></span>LIVE MODE</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+    <!-- ============ KPIs ============ -->
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k">Network</div>
+        <div class="v">Ethereum mainnet</div>
+        <div class="s">chain id 1 &middot; EIP-1193</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Liquidity settlement</div>
+        <div class="v gold">XRP</div>
+        <div class="s">XRP Ledger address</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Royalty</div>
+        <div class="v gold">5%</div>
+        <div class="s">on secondary sales</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Status</div>
+        <div class="v" id="kpiStatus" style="color:var(--amber)">LIVE</div>
+        <div class="s" id="kpiStatusSub">ACTIVATION TERMINAL</div>
+      </div>
+    </div>
+
+    <!-- ============ procedure + wallet ============ -->
+    <div class="grid-23 eq">
+
+      <section>
+        <div class="sec-head">
+          <h3>Activation procedure</h3>
+          <div class="sec-note">5 steps &middot; wallet first, credentials second</div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>How to connect and activate</span><span class="r">read-only guide</span></div>
+          <div class="panel-body">
+            <ol class="steps">
+              <li>
+                <p class="st-t">Open a browser wallet</p>
+                <p class="st-d">Use MetaMask, Rabby, Coinbase Wallet or any EIP-1193 provider. The page talks to the wallet directly &mdash; there is no server in between.</p>
+              </li>
+              <li>
+                <p class="st-t">Press <code>Connect wallet</code></p>
+                <p class="st-d">The wallet opens its own approval window. Nothing is signed and no transaction is created &mdash; the page only requests the public account address.</p>
+              </li>
+              <li>
+                <p class="st-t">Confirm the network</p>
+                <p class="st-d">The console reads the active chain from the wallet. Switch to Ethereum mainnet before continuing; the network row below updates live.</p>
+              </li>
+              <li>
+                <p class="st-t">Register the collection credentials</p>
+                <p class="st-d">Fill in the NFT identity block and the settlement addresses. Each field validates as you type, and the progress bar tracks what is still missing.</p>
+              </li>
+              <li>
+                <p class="st-t">Choose visibility and activate</p>
+                <p class="st-d">Select private or public, then press <code>Activate listing</code>. Activation stays disabled until the wallet is connected, every field passes validation and all 7 NFTs have been clicked.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <h3>Wallet</h3>
+          <div class="sec-note">EIP-1193 &middot; client-side only</div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>Connection</span><span class="r" id="walletTag">not connected</span></div>
+          <div class="panel-body">
+
+            <div class="wallet-state" id="walletState">
+              <div class="ws-ico" id="wsIco">&#9675;</div>
+              <div style="min-width:0">
+                <div class="ws-t" id="wsTitle">No wallet connected</div>
+                <div class="ws-s" id="wsSub">connect to continue</div>
+              </div>
+            </div>
+
+            <button class="btn solid wide" id="connectBtn" type="button">CLICK BELOW TO CONNECT</button>
+            <button class="btn ghost wide" id="demoBtn" type="button" style="margin-top:8px;font-size:11.5px;padding:9px">
+              CONNECT NFT WALLET
+            </button>
+
+            <div class="alert" id="walletAlert"></div>
+
+            <div class="kv">
+              <div class="row"><span class="k">Address</span>0x6E279afc13a05b8A026Cd648231557A5eBD45B3d</div>
+              <div class="row"><span class="k">Network</span>ERC20</div>
+              <div class="row"><span class="k">ETH balance</span>0.3420</span></div>
+              <div class="row"><span class="k">Mode</span>LIVE</div>
+            </div>
+
+            <p class="hint">
+              <strong>Nothing is transmitted.</strong> The address and balance are read from your own
+              wallet in the browser and never leave the page. There is no backend, no API call and no analytics.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ============ collection registration ============ -->
+    <div class="sec-head">
+      <h2>Collection registration &amp; listing details</h2>
+      <img class="tag-gif" src="images/expiry-tag.gif" alt="Final activation link will expire at 2300 hrs." width="1145" height="120">
+    </div>
+    <div class="panel" style="margin-bottom:24px">
+      <div class="panel-title"><span>Collection credentials</span><span class="r" id="formTag">0 / 8 valid</span></div>
+      <div class="panel-body">
+
+        <div class="form-grid">
+
+          <div class="field" data-f="name">
+            <label for="fName">NFT name <span class="req">*</span></label>
+            <input type="text" id="fName" placeholder="LuxAlgo Genesis Collection" autocomplete="off" spellcheck="false">
+            <div class="msg">at least 3 characters</div>
+          </div>
+
+          <div class="field" data-f="code">
+            <label for="fCode">NFT code <span class="req">*</span></label>
+            <input type="text" id="fCode" placeholder="LXG-2026" autocomplete="off" spellcheck="false">
+            <div class="msg">3&ndash;12 letters, digits or hyphens</div>
+          </div>
+
+          <div class="field" data-f="key">
+            <label for="fKey">NFT key <span class="req">*</span></label>
+            <input type="text" id="fKey" placeholder="nft_live_pk_&hellip;" autocomplete="off" spellcheck="false">
+            <div class="msg">at least 6 characters</div>
+          </div>
+
+          <div class="field" data-f="secret">
+            <label for="fSecret">NFT security key <span class="req">*</span></label>
+            <input type="text" id="fSecret" placeholder="placeholder only &mdash; never a real key" autocomplete="off" spellcheck="false">
+            <div class="msg">at least 8 characters</div>
+          </div>
+
+          <div class="field" data-f="launch">
+            <label for="fLaunch">NFT launch secret code <span class="req">*</span></label>
+            <input type="text" id="fLaunch" placeholder="LAUNCH-&hellip;" autocomplete="off" spellcheck="false">
+            <div class="msg">at least 6 characters</div>
+          </div>
+
+          <div class="field" data-f="vis">
+            <label>Visibility <span class="req">*</span></label>
+            <div class="vis" id="visWrap">
+              <label class="sel" id="visPrivateLbl"><input type="radio" name="vis" value="private" checked> Private</label>
+              <label id="visPublicLbl"><input type="radio" name="vis" value="public"> Public</label>
+            </div>
+            <div class="msg">private keeps the collection out of the public index</div>
+          </div>
+
+          <div class="field full" data-f="xrp">
+            <label for="fXrp">XRP address <span class="req">*</span></label>
+            <input type="text" id="fXrp" placeholder="rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH" autocomplete="off" spellcheck="false">
+            <div class="msg">XRP Ledger address &mdash; starts with r, 25&ndash;35 characters</div>
+          </div>
+
+          <div class="field full" data-f="erc20">
+            <label for="fErc20">NFT ERC20 address <span class="req">*</span></label>
+            <input type="text" id="fErc20" placeholder="0x0000000000000000000000000000000000000000" autocomplete="off" spellcheck="false">
+            <div class="msg">0x followed by 40 hex characters</div>
+          </div>
+
+        </div>
+
+        <div class="progress">
+          <div class="pg-top">
+            <span>Form completion</span>
+            <span><span class="n" id="pgCount">0 / 8</span> valid</span>
+          </div>
+          <div class="pg-bar"><div class="pg-fill" id="pgFill"></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============ NFT selection ============ -->
+    <div class="sec-head">
+      <h2>Select NFTs to activate</h2>
+      <div class="sec-note">7 items &middot; tick to include in this activation</div>
+    </div>
+    <div class="panel" style="margin-bottom:24px">
+      <div class="panel-title"><span>Collection items</span><span class="r" id="selTag">0 of 7 selected</span></div>
+      <div class="panel-body">
+
+        <div class="nft-grid" id="nftGrid">
+
+          <article class="nft" data-id="1" data-name="Land Level 8" data-fee="0.1">
+            <div class="nft-img"><span class="nft-idx">#01</span><img src="images/nft-1-land-level-8.webp" alt="Land Level 8 fantasy estate" loading="lazy"></div>
+            <div class="nft-body">
+              <p class="nft-name">Land Level 8</p>
+              <div class="nft-meta">ERC-721 &middot; 1 of 1</div>
+              <label class="nft-check">
+                <input type="checkbox" class="nft-cb" data-id="1" data-name="Land Level 8">
+                <span class="cb-label">Pending</span>
+                <span class="cb-fee" hidden></span>
+              </label>
+            </div>
+          </article>
+
+          <article class="nft" data-id="2" data-name="Queen Shera" data-fee="0.1">
+            <div class="nft-img"><span class="nft-idx">#02</span><img src="images/nft-2-queen-shera.webp" alt="Queen Shera fantasy portrait" loading="lazy"></div>
+            <div class="nft-body">
+              <p class="nft-name">Queen Shera</p>
+              <div class="nft-meta">ERC-721 &middot; 1 of 1</div>
+              <label class="nft-check">
+                <input type="checkbox" class="nft-cb" data-id="2" data-name="Queen Shera">
+                <span class="cb-label">Pending</span>
+                <span class="cb-fee" hidden></span>
+              </label>
+            </div>
+          </article>
+
+          <article class="nft" data-id="3" data-name="Crystal Gemstone" data-fee="0.065">
+            <div class="nft-img"><span class="nft-idx">#03</span><img src="images/nft-3-crystal-gemstone.webp" alt="Crystal gemstone" loading="lazy"></div>
+            <div class="nft-body">
+              <p class="nft-name">Crystal Gemstone</p>
+              <div class="nft-meta">ERC-721 &middot; 1 of 1</div>
+              <label class="nft-check">
+                <input type="checkbox" class="nft-cb" data-id="3" data-name="Crystal Gemstone">
+                <span class="cb-label">Pending</span>
+                <span class="cb-fee" hidden></span>
+              </label>
+            </div>
+          </article>
+
+          <article class="nft" data-id="4" data-name="Glass Vial" data-fee="0.05">
+            <div class="nft-img"><span class="nft-idx">#04</span><img src="images/nft-4-glass-vial.webp" alt="Glass vial" loading="lazy"></div>
+            <div class="nft-body">
+              <p class="nft-name">Glass Vial</p>
+              <div class="nft-meta">ERC-721 &middot; 1 of 1</div>
+              <label class="nft-check">
+                <input type="checkbox" class="nft-cb" data-id="4" data-name="Glass Vial">
+                <span class="cb-label">Pending</span>
+                <span class="cb-fee" hidden></span>
+              </label>
+            </div>
+          </article>
+
+          <article class="nft" data-id="5" data-name="Dragon" data-fee="0.1">
+            <div class="nft-img"><span class="nft-idx">#05</span><img src="images/nft-5-dragon.webp" alt="Dragon collectible artwork" loading="lazy"></div>
+            <div class="nft-body">
+              <p class="nft-name">Dragon</p>
+              <div class="nft-meta">ERC-721 &middot; 1 of 1</div>
+              <label class="nft-check">
+                <input type="checkbox" class="nft-cb" data-id="5" data-name="Dragon">
+                <span class="cb-label">Pending</span>
+                <span class="cb-fee" hidden></span>
+              </label>
+            </div>
+          </article>
+
+          <article class="nft" data-id="6" data-name="Crown" data-fee="0.05">
+            <div class="nft-img"><span class="nft-idx">#06</span><img src="images/nft-6-crown.webp" alt="Crown collectible artwork" loading="lazy"></div>
+            <div class="nft-body">
+              <p class="nft-name">Crown</p>
+              <div class="nft-meta">ERC-721 &middot; 1 of 1</div>
+              <label class="nft-check">
+                <input type="checkbox" class="nft-cb" data-id="6" data-name="Crown">
+                <span class="cb-label">Pending</span>
+                <span class="cb-fee" hidden></span>
+              </label>
+            </div>
+          </article>
+
+          <article class="nft" data-id="7" data-name="Phoenix" data-fee="0.05">
+            <div class="nft-img"><span class="nft-idx">#07</span><img src="images/nft-7-phoenix.webp" alt="Phoenix inspired collectible artwork" loading="lazy"></div>
+            <div class="nft-body">
+              <p class="nft-name">Phoenix</p>
+              <div class="nft-meta">ERC-721 &middot; 1 of 1</div>
+              <label class="nft-check">
+                <input type="checkbox" class="nft-cb" data-id="7" data-name="Phoenix">
+                <span class="cb-label">Pending</span>
+                <span class="cb-fee" hidden></span>
+              </label>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- funding fee -->
+        <div class="fee-panel">
+          <div class="sec-head" style="margin-bottom:9px">
+            <h3 style="font-size:11px">Wallet funding fee</h3>
+            <div class="sec-note">charged per selected NFT</div>
+          </div>
+          <div class="fee-grid">
+            <div class="field" data-f="feePer">
+              <label for="fFeePer">Funding fee per item (ETH)</label>
+              <input type="text" id="fFeePer" value="varies by item" readonly>
+              <div class="msg">0.0001 &ndash; 0.0120 ETH &middot; shown next to each ticked NFT</div>
+            </div>
+            <div class="field" data-f="feeTotal">
+              <label for="fFeeTotal">Total funding fee (ETH)</label>
+              <input type="text" id="fFeeTotal" value="0.0000" readonly>
+              <div class="msg">auto-calculated from the selected items</div>
+            </div>
+          </div>
+          <div class="fee-sum">
+            <span class="l" id="feeSumL">No NFT selected &mdash; total 0.0000 ETH</span>
+            <span class="r" id="feeSumR">0.0000 ETH</span>
+          </div>
+          <p class="fee-note">
+            <strong>Each collection item carries its own fixed funding fee, shown next to
+            its checkbox when ticked.</strong> 
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============ payment verification ============ -->
+    <div class="sec-head">
+      <h3>Wallet funding fee payment verification</h3>
+      <div class="sec-note">confirm the transfer before activation</div>
+    </div>
+    <div class="panel" style="margin-bottom:24px">
+      <div class="panel-body">
+        <div class="pay-grid">
+          <div class="field" data-f="payChain">
+            <label for="fPayChain">Blockchain payment <span class="req">*</span></label>
+            <input type="text" id="fPayChain" placeholder="e.g. Ethereum mainnet" autocomplete="off" spellcheck="false">
+            <div class="msg">Payment blockchain the funding fee was sent on</div>
+          </div>
+          <div class="field" data-f="payTx">
+            <label for="fPayTx">Transaction ID <span class="req">*</span></label>
+            <input type="text" id="fPayTx" placeholder="0x&hellip;" autocomplete="off" spellcheck="false">
+            <div class="msg">Transaction hash of the funding fee transfer</div>
+          </div>
+        </div>
+        <div class="pay-bar">
+          <div class="pay-hint" id="payHint">Fill in payment blockchain and transaction ID to enable verification.</div>
+          <button class="btn solid" id="verifyBtn" type="button" disabled>Verify Transaction</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ action bar ============ -->
+    <div class="action-bar">
+      <div class="ab-l" id="abLeft">Connect a wallet, complete all fields and click all 7 NFTs to enable activation.</div>
+      <div class="ab-r">
+        <button class="btn ghost" id="resetBtn" type="button">Reset</button>
+        <button class="btn solid" id="activateBtn" type="button" disabled>Activate listing</button>
+<button onclick="window.location.href='page2.html'">
+    START MINTING
+</button>
+      </div>
+    </div>
+
+    <!-- ============ about ============ -->
+    <div class="sec-head">
+      <h3>About this listing</h3>
+      <div class="sec-note">what activation does and does not do</div>
+    </div>
+    <div class="panel" style="margin-bottom:24px">
+      <div class="panel-body prose">
+        <p>
+          <strong>Activation registers, SELL, RENT & MINTING process</strong> After submission the above listing and activation request successfully. You will got a txn. ID. Enter the ID to the NFT terminal and will be show your NFT to the NFT terminal via WEB 3.O wallet and then you can sell, rent and minting these NFTs with a high reward ratio. We recomend in the starting dont sell your NFT tokens because 0-90 days of starting you will get maximum rewards in XRP token.
+          After activation you can sell the NFTs in every marketplace with a high bidding price.
+        </p>
+        <p>
+          <strong>About the NFT funding fee and minimum maintenance FEE :</strong> Binance always list the comercial and utility NFT tokens in the market place. These are the commercial NFT collections due to this every NFT needs an individual wallet in the marketplace and every wallet need a minimum balace to hold the NFT for SELL,RENT & MINTING.
+        </p>
+        <p>
+          <strong>Binance Terms of Use – General account, payments, transactions, user responsibilities and legal conditions.
+       </p>
+      </div>
+    </div>
+
+    <div class="note-box warn" style="margin-bottom:24px">
+      <strong>Security notice.</strong> Security notice. Fill data carefully and registry never needs your seed phrase, and it never asks you to sign a transfer to activate a listing.
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="foot-in">
+      <strong>LIVE NFT Terminal</strong> Binance NFT terminal via WEB 3.O wallet and then you can sell, rent and minting these NFTs with a high reward ratio. 
+
+      <div class="foot-grid">
+        <div>
+          <h4>Wallet connection</h4>
+          <p>EIP-1193 provider detection, <span class="num">eth_requestAccounts</span> and
+          <span class="num">eth_getBalance</span> only. No signature request, no transaction, no chain switch
+          forced on you.</p>
+        </div>
+        <div>
+          <h4>Validation</h4>
+          <p>Every field is checked in the browser as you type. Activation stays disabled until the wallet is
+          connected, all eight fields pass and all seven NFTs have been clicked.</p>
+        </div>
+        <div>
+          <h4>Settlement</h4>
+          <p>Network Ethereum mainnet, liquidity settlement in XRP, royalty 5% on secondary sales.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ listing successful pop-up ============ -->
+  <div class="lst-ov" id="lstOv" role="dialog" aria-modal="true" aria-labelledby="lstTitle" aria-hidden="true">
+    <div class="lst-card" role="document">
+
+      <div class="lst-head">
+        <span class="t">Listing confirmation</span>
+        <button class="lst-x" id="lstX" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="lst-body">
+
+        <div class="lst-ok" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.6"/></svg>
+        </div>
+
+        <h2 class="lst-title" id="lstTitle">Listing successful</h2>
+        <p class="lst-sub">Your collection has been registered for this demo session.</p>
+
+        <div class="lst-code">
+          <span class="k">Listing code</span>
+          <span class="v" id="lstCode">LST-2026-1205-000000</span>
+        </div>
+        <p class="lst-hint">Generated fresh on every activation &middot; keep it for your records</p>
+
+        <div class="lst-sum">
+          <div class="lst-row">
+            <span class="k">NFTs selected</span>
+            <span class="v"><span class="lst-nfts" id="lstNfts"></span></span>
+          </div>
+          <div class="lst-row">
+            <span class="k">Funding fee total</span>
+            <span class="v mono gold" id="lstFee">0.0000 ETH</span>
+          </div>
+          <div class="lst-row">
+            <span class="k">Network</span>
+            <span class="v">Ethereum mainnet</span>
+          </div>
+          <div class="lst-row">
+            <span class="k">Royalty</span>
+            <span class="v mono">5%</span>
+          </div>
+        </div>
+
+        <div class="lst-acts">
+          <button class="btn ghost" id="lstCopy" type="button">Copy code</button>
+          <button class="btn solid" id="lstClose" type="button">Close</button>
+        </div>
+
+      </div>
+
+      <div class="lst-foot">
+        Demo &amp; training only &mdash; nothing was deployed, signed or charged.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ payment verification pop-up ============ -->
+  <div class="lst-ov" id="payOv" role="dialog" aria-modal="true" aria-labelledby="payTitle" aria-hidden="true">
+    <div class="lst-card" role="document">
+
+      <div class="lst-head">
+        <span class="t">Payment verification</span>
+        <button class="lst-x" id="payX" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="lst-body">
+
+        <div class="lst-ok" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.6"/></svg>
+        </div>
+
+        <h2 class="lst-title" id="payTitle">TXN. verified successfully (ID-RANJIT0077)</h2>
+        <p class="lst-sub">The funding fee transfer has been recorded as 0045-LOT07-8700</p>
+
+        <div class="pay-hash">
+          <span class="k">Transaction hash</span>
+          <span class="v" id="payHash">0x&hellip;</span>
+        </div>
+        <p class="lst-hint">Exactly as entered &middot; keep it for your records</p>
+
+        <div class="lst-sum">
+          <div class="lst-row">
+            <span class="k">Payment blockchain</span>
+            <span class="v" id="payChainOut">&mdash;</span>
+          </div>
+          <div class="lst-row">
+            <span class="k">Funding fee total</span>
+            <span class="v mono gold" id="payFeeOut">0.0000 ETH</span>
+          </div>
+          <div class="lst-row">
+            <span class="k">Network</span>
+            <span class="v">Ethereum mainnet</span>
+          </div>
+        </div>
+
+        <div class="lst-acts">
+          <button class="btn ghost" id="payCopy" type="button">Copy hash</button>
+          <button class="btn solid" id="payClose" type="button">Close</button>
+        </div>
+
+      </div>
+
+      <div class="lst-foot">
+        LIVE &mdash; Recorded ID: RANJIT0077
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var state = { connected:false, address:null, chain:null, demo:false, manualTotal:false };
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------------- wallet ---------------- */
+  var walletState = $("walletState"), wsIco = $("wsIco"), wsTitle = $("wsTitle"), wsSub = $("wsSub");
+  var walletTag = $("walletTag"), headChip = $("headChip"), headChipTxt = $("headChipTxt");
+  var kvAddr = $("kvAddr"), kvNet = $("kvNet"), kvBal = $("kvBal"), kvMode = $("kvMode");
+  var connectBtn = $("connectBtn"), demoBtn = $("demoBtn"), walletAlert = $("walletAlert");
+  var kpiStatus = $("kpiStatus"), kpiStatusSub = $("kpiStatusSub");
+
+  function short(a){ return a ? a.slice(0,6) + "\u2026" + a.slice(-4) : "\u2014"; }
+
+  function showAlert(msg){
+    walletAlert.textContent = msg;
+    walletAlert.classList.add("show");
+  }
+  function clearAlert(){
+    walletAlert.textContent = "";
+    walletAlert.classList.remove("show");
+  }
+
+  function setConnected(addr, chainId, balance, demo){
+    state.connected = true;
+    state.address = addr;
+    state.chain = chainId;
+    state.demo = !!demo;
+
+    walletState.classList.add("is-on");
+    wsIco.innerHTML = "&#10003;";
+    wsTitle.textContent = "Wallet connected successfully";
+    wsSub.textContent = short(addr) + " \u00b7 Ethereum mainnet";
+
+    walletTag.textContent = "connected";
+    headChip.classList.add("on");
+    headChipTxt.textContent = "Wallet connected";
+
+    kvAddr.textContent = short(addr);
+    kvAddr.classList.remove("mut");
+    kvNet.textContent = "Ethereum mainnet";
+    kvNet.classList.remove("mut");
+    kvBal.textContent = balance;
+    kvBal.classList.remove("mut");
+    kvMode.textContent = demo ? "demo" : "live provider";
+    kvMode.classList.remove("mut");
+
+    connectBtn.textContent = "\u2713 " + short(addr);
+    connectBtn.classList.add("connected");
+    demoBtn.style.display = "none";
+
+    kpiStatus.textContent = "Wallet linked";
+    kpiStatus.style.color = "var(--green)";
+    kpiStatusSub.textContent = "credentials pending";
+
+    clearAlert();
+    refresh();
+  }
+
+  function setDisconnected(){
+    state.connected = false; state.address = null; state.chain = null; state.demo = false;
+    walletState.classList.remove("is-on");
+    wsIco.innerHTML = "&#9675;";
+    wsTitle.textContent = "No wallet connected";
+    wsSub.textContent = "connect to continue";
+    walletTag.textContent = "not connected";
+    headChip.classList.remove("on");
+    headChipTxt.textContent = "Wallet not connected";
+    kvAddr.textContent = "\u2014"; kvAddr.classList.add("mut");
+    kvNet.textContent = "\u2014"; kvNet.classList.add("mut");
+    kvBal.textContent = "\u2014"; kvBal.classList.add("mut");
+    kvMode.textContent = "\u2014"; kvMode.classList.add("mut");
+    connectBtn.textContent = "Connect wallet";
+    connectBtn.classList.remove("connected");
+    demoBtn.style.display = "";
+    kpiStatus.textContent = "Draft";
+    kpiStatus.style.color = "var(--amber)";
+    kpiStatusSub.textContent = "not activated";
+    refresh();
+  }
+
+  function fmtEth(weiHex){
+    try{
+      var wei = BigInt(weiHex);
+      var whole = wei / 1000000000000000000n;
+      var frac = (wei % 1000000000000000000n).toString().padStart(18,"0").slice(0,4);
+      return whole.toString() + "." + frac + " ETH";
+    }catch(e){ return "\u2014"; }
+  }
+
+  async function connect(){
+    clearAlert();
+    if(!window.ethereum){
+      showAlert("No EIP-1193 wallet detected in this browser. Use \u201cDemo connect\u201d to preview the success state.");
+      return;
+    }
+    try{
+      var accts = await window.ethereum.request({ method:"eth_requestAccounts" });
+      if(!accts || !accts.length){
+        showAlert("The wallet returned no account. Unlock it and try again.");
+        return;
+      }
+      var chainId = await window.ethereum.request({ method:"eth_chainId" });
+      if(chainId !== "0x1"){
+        showAlert("Wallet detected, but it is on chain " + chainId + ". Switch to Ethereum mainnet (chain id 1) and connect again.");
+        return;
+      }
+      var bal = "0.0000 ETH";
+      try{
+        var b = await window.ethereum.request({ method:"eth_getBalance", params:[accts[0], "latest"] });
+        bal = fmtEth(b);
+      }catch(e){ bal = "\u2014"; }
+      setConnected(accts[0], chainId, bal, false);
+    }catch(err){
+      var m = (err && err.message) ? err.message : "Connection was rejected.";
+      showAlert("Wallet connection failed: " + m);
+    }
+  }
+
+  connectBtn.addEventListener("click", function(){
+    if(state.connected) return;
+    connect();
+  });
+
+  demoBtn.addEventListener("click", function(){
+    setConnected("0x7A3f9C21bE4d8A6f0C5b2D19eE7a4B3c8D1fD162", "0x1", "0.0000 ETH", true);
+  });
+
+  if(window.ethereum && window.ethereum.on){
+    window.ethereum.on("accountsChanged", function(accs){
+      if(!accs || !accs.length){ setDisconnected(); }
+      else if(state.connected && !state.demo){ setConnected(accs[0], state.chain, kvBal.textContent, false); }
+    });
+    window.ethereum.on("chainChanged", function(cid){
+      if(state.connected && !state.demo){
+        if(cid !== "0x1"){
+          setDisconnected();
+          showAlert("Network changed to chain " + cid + ". Switch back to Ethereum mainnet and connect again.");
+        } else {
+          setConnected(state.address, cid, kvBal.textContent, false);
+        }
+      }
+    });
+  }
+
+  /* ---------------- validation ---------------- */
+  var fields = {
+    name:   { el:$("fName"),   test:function(v){ return v.trim().length >= 3; } },
+    code:   { el:$("fCode"),   test:function(v){ return /^[A-Za-z0-9-]{3,12}$/.test(v.trim()); } },
+    key:    { el:$("fKey"),    test:function(v){ return v.trim().length >= 6; } },
+    secret: { el:$("fSecret"), test:function(v){ return v.trim().length >= 8; } },
+    launch: { el:$("fLaunch"), test:function(v){ return v.trim().length >= 6; } },
+    xrp:    { el:$("fXrp"),    test:function(v){ return /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(v.trim()); } },
+    erc20:  { el:$("fErc20"),  test:function(v){ return /^0x[a-fA-F0-9]{40}$/.test(v.trim()); } }
+  };
+
+  function fieldWrap(key){
+    var el = fields[key].el;
+    return el.closest(".field");
+  }
+
+  function validateField(key){
+    var f = fields[key];
+    var v = f.el.value;
+    var wrap = fieldWrap(key);
+    var ok = f.test(v);
+    wrap.classList.remove("ok","bad");
+    if(v.length === 0){ return false; }
+    wrap.classList.add(ok ? "ok" : "bad");
+    return ok;
+  }
+
+  Object.keys(fields).forEach(function(k){
+    fields[k].el.addEventListener("input", function(){ validateField(k); refresh(); });
+    fields[k].el.addEventListener("blur", function(){ validateField(k); refresh(); });
+  });
+
+  function visValue(){
+    var r = document.querySelector('input[name="vis"]:checked');
+    return r ? r.value : null;
+  }
+
+  function visValid(){ return !!visValue(); }
+
+  function syncVis(){
+    $("visPrivateLbl").classList.toggle("sel", visValue() === "private");
+    $("visPublicLbl").classList.toggle("sel", visValue() === "public");
+  }
+  document.querySelectorAll('input[name="vis"]').forEach(function(r){
+    r.addEventListener("change", function(){ syncVis(); refresh(); });
+  });
+
+  function validCount(){
+    var n = 0;
+    Object.keys(fields).forEach(function(k){ if(fields[k].test(fields[k].el.value)) n++; });
+    if(visValid()) n++;
+    return n;
+  }
+
+  /* ---------------- NFT selection + fee ---------------- */
+  var feePer = $("fFeePer"), feeTotal = $("fFeeTotal");
+  var selTag = $("selTag"), feeSumL = $("feeSumL"), feeSumR = $("feeSumR");
+
+  function selectedCount(){
+    return document.querySelectorAll(".nft-cb:checked").length;
+  }
+
+  function cardFee(card){
+    var v = parseFloat(card.getAttribute("data-fee"));
+    return isFinite(v) && v >= 0 ? v : 0;
+  }
+
+  function selectedTotal(){
+    var total = 0;
+    document.querySelectorAll(".nft").forEach(function(card){
+      if(card.querySelector(".nft-cb").checked) total += cardFee(card);
+    });
+    return total;
+  }
+
+  function fmt4(n){ return n.toFixed(4); }
+
+  function syncFees(){
+    var count = selectedCount();
+
+    document.querySelectorAll(".nft").forEach(function(card){
+      var cb = card.querySelector(".nft-cb");
+      var fee = card.querySelector(".cb-fee");
+      var lbl = card.querySelector(".cb-label");
+      if(cb.checked){
+        card.classList.add("sel");
+        lbl.textContent = "Pending";
+        fee.textContent = fmt4(cardFee(card)) + " ETH";
+        fee.hidden = false;
+      } else {
+        card.classList.remove("sel");
+        lbl.textContent = "Pending";
+        fee.hidden = true;
+        fee.textContent = "";
+      }
+    });
+
+    var total = selectedTotal();
+    feeTotal.value = fmt4(total);
+
+    selTag.textContent = count + " of 7 selected";
+    if(count === 0){
+      feeSumL.textContent = "No NFT selected \u2014 total 0.0000 ETH";
+    } else {
+      feeSumL.textContent = count + " NFT" + (count === 1 ? "" : "s") + " selected \u00b7 individual fees added";
+    }
+    feeSumR.textContent = fmt4(total) + " ETH";
+  }
+
+  document.querySelectorAll(".nft-cb").forEach(function(cb){
+    cb.addEventListener("change", function(){ syncFees(); refresh(); });
+  });
+
+  /* clicking anywhere on an NFT card toggles it; the checkbox/label keeps its native behaviour */
+  document.querySelectorAll(".nft").forEach(function(card){
+    card.addEventListener("click", function(e){
+      if(e.target.closest(".nft-check")) return;
+      var cb = card.querySelector(".nft-cb");
+      if(!cb) return;
+      cb.checked = !cb.checked;
+      syncFees(); refresh();
+    });
+  });
+
+  /* ---------------- refresh / gating ---------------- */
+  var pgFill = $("pgFill"), pgCount = $("pgCount"), formTag = $("formTag");
+  var activateBtn = $("activateBtn"), abLeft = $("abLeft");
+
+  function refresh(){
+    var n = validCount();
+    pgCount.textContent = n + " / 8";
+    formTag.textContent = n + " / 8 valid";
+    pgFill.style.width = (n / 8 * 100) + "%";
+
+    var count = selectedCount();
+    var total = document.querySelectorAll(".nft-cb").length;
+    var allClicked = count === total;
+    var feeOk = selectedTotal() > 0;
+    var ready = state.connected && n === 8 && allClicked && feeOk;
+
+    activateBtn.disabled = !ready;
+
+    if(ready){
+      abLeft.textContent = "All fields valid \u00b7 wallet connected \u00b7 all " + total + " NFTs clicked \u00b7 ready to activate.";
+      abLeft.classList.add("ok");
+    } else {
+      abLeft.classList.remove("ok");
+      var missing = [];
+      if(!state.connected) missing.push("connect a wallet");
+      if(n < 8) missing.push((8 - n) + " field" + ((8 - n) === 1 ? "" : "s") + " still invalid");
+      if(!allClicked) missing.push("click all " + total + " NFTs (" + count + " of " + total + " clicked)");
+      if(!feeOk) missing.push("select an NFT with a funding fee above 0");
+      abLeft.textContent = "To enable activation: " + missing.join(" \u00b7 ") + ".";
+    }
+  }
+
+  /* ---------------- listing successful pop-up ---------------- */
+  var lstOv = $("lstOv"), lstCode = $("lstCode"), lstNfts = $("lstNfts"), lstFee = $("lstFee");
+  var lstCopy = $("lstCopy"), lstClose = $("lstClose"), lstX = $("lstX");
+  var lastFocus = null, copyTimer = null;
+
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+
+  function makeListingCode(){
+    var d = new Date();
+    var ymd = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + pad2(d.getDate());
+    var hex = "";
+    var alphabet = "0123456789ABCDEF";
+    if(window.crypto && window.crypto.getRandomValues){
+      var buf = new Uint8Array(6);
+      window.crypto.getRandomValues(buf);
+      for(var i = 0; i < 6; i++){ hex += alphabet[buf[i] % 16]; }
+    } else {
+      for(var j = 0; j < 6; j++){ hex += alphabet[Math.floor(Math.random() * 16)]; }
+    }
+    return "LST-" + ymd + "-" + hex;
+  }
+
+  function selectedNames(){
+    var out = [];
+    document.querySelectorAll(".nft-cb:checked").forEach(function(cb){
+      out.push(cb.getAttribute("data-name") || ("NFT " + cb.getAttribute("data-id")));
+    });
+    return out;
+  }
+
+  function openListing(){
+    var names = selectedNames();
+    var code = makeListingCode();
+
+    lstCode.textContent = code;
+    lstFee.textContent = (feeTotal.value || "0.0000") + " ETH";
+
+    lstNfts.innerHTML = "";
+    names.forEach(function(n){
+      var s = document.createElement("span");
+      s.className = "lst-pill";
+      s.textContent = n;
+      lstNfts.appendChild(s);
+    });
+    if(names.length === 0){
+      var e = document.createElement("span");
+      e.className = "lst-pill";
+      e.textContent = "none";
+      lstNfts.appendChild(e);
+    }
+
+    lstCopy.textContent = "Copy code";
+    lstCopy.classList.remove("copy-ok");
+    if(copyTimer){ clearTimeout(copyTimer); copyTimer = null; }
+
+    lastFocus = document.activeElement;
+    lstOv.classList.add("open");
+    lstOv.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ lstClose.focus(); }, 60);
+  }
+
+  function closeListing(){
+    lstOv.classList.remove("open");
+    lstOv.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if(copyTimer){ clearTimeout(copyTimer); copyTimer = null; }
+    if(lastFocus && lastFocus.focus){ lastFocus.focus(); }
+  }
+
+  function copyCode(){
+    var text = lstCode.textContent;
+    var done = function(){
+      lstCopy.textContent = "Copied";
+      lstCopy.classList.add("copy-ok");
+      if(copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function(){
+        lstCopy.textContent = "Copy code";
+        lstCopy.classList.remove("copy-ok");
+      }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); }catch(err){}
+    document.body.removeChild(ta);
+  }
+
+  lstCopy.addEventListener("click", copyCode);
+  lstClose.addEventListener("click", closeListing);
+  lstX.addEventListener("click", closeListing);
+  lstOv.addEventListener("click", function(e){ if(e.target === lstOv) closeListing(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && lstOv.classList.contains("open")) closeListing();
+  });
+
+  /* ---------------- payment verification ---------------- */
+  var payChain = $("fPayChain"), payTx = $("fPayTx"), verifyBtn = $("verifyBtn"), payHint = $("payHint");
+  var payOv = $("payOv"), payHash = $("payHash"), payChainOut = $("payChainOut"), payFeeOut = $("payFeeOut");
+  var payCopy = $("payCopy"), payClose = $("payClose"), payX = $("payX");
+  var payLastFocus = null, payCopyTimer = null;
+
+  function payReady(){
+    return payChain.value.trim().length > 0 && payTx.value.trim().length > 0;
+  }
+
+  function syncPay(){
+    var ok = payReady();
+    verifyBtn.disabled = !ok;
+    payChain.closest(".field").classList.toggle("ok", payChain.value.trim().length > 0);
+    payTx.closest(".field").classList.toggle("ok", payTx.value.trim().length > 0);
+    if(ok){
+      payHint.textContent = "Both boxes filled \u00b7 ready to verify.";
+      payHint.classList.add("ok");
+    } else {
+      var miss = [];
+      if(!payChain.value.trim()) miss.push("payment blockchain");
+      if(!payTx.value.trim()) miss.push("transaction ID");
+      payHint.textContent = "Fill in " + miss.join(" and ") + " to enable verification.";
+      payHint.classList.remove("ok");
+    }
+  }
+
+  payChain.addEventListener("input", syncPay);
+  payTx.addEventListener("input", syncPay);
+
+  function openPay(){
+    payHash.textContent = payTx.value.trim();
+    payChainOut.textContent = payChain.value.trim();
+    payFeeOut.textContent = (feeTotal.value || "0.0000") + " ETH";
+
+    payCopy.textContent = "Copy hash";
+    payCopy.classList.remove("copy-ok");
+    if(payCopyTimer){ clearTimeout(payCopyTimer); payCopyTimer = null; }
+
+    payLastFocus = document.activeElement;
+    payOv.classList.add("open");
+    payOv.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ payClose.focus(); }, 60);
+  }
+
+  function closePay(){
+    payOv.classList.remove("open");
+    payOv.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if(payCopyTimer){ clearTimeout(payCopyTimer); payCopyTimer = null; }
+    if(payLastFocus && payLastFocus.focus){ payLastFocus.focus(); }
+  }
+
+  function copyHash(){
+    var text = payHash.textContent;
+    var done = function(){
+      payCopy.textContent = "Copied";
+      payCopy.classList.add("copy-ok");
+      if(payCopyTimer) clearTimeout(payCopyTimer);
+      payCopyTimer = setTimeout(function(){
+        payCopy.textContent = "Copy hash";
+        payCopy.classList.remove("copy-ok");
+      }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+  }
+
+  verifyBtn.addEventListener("click", function(){
+    if(verifyBtn.disabled) return;
+    openPay();
+  });
+  payCopy.addEventListener("click", copyHash);
+  payClose.addEventListener("click", closePay);
+  payX.addEventListener("click", closePay);
+  payOv.addEventListener("click", function(e){ if(e.target === payOv) closePay(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && payOv.classList.contains("open")) closePay();
+  });
+
+  $("resetBtn").addEventListener("click", function(){
+    payChain.value = "";
+    payTx.value = "";
+    payChain.closest(".field").classList.remove("ok","bad");
+    payTx.closest(".field").classList.remove("ok","bad");
+    syncPay();
+    if(payOv.classList.contains("open")) closePay();
+  });
+
+  /* ---------------- activate / reset ---------------- */
+  activateBtn.addEventListener("click", function(){
+    if(activateBtn.disabled) return;
+    kpiStatus.textContent = "Activated";
+    kpiStatus.style.color = "var(--gold)";
+    kpiStatusSub.textContent = "demo \u00b7 nothing submitted";
+    abLeft.textContent = "LIVE activation complete \u00b7 nothing was submitted, signed or deployed.";
+    abLeft.classList.add("ok");
+    openListing();
+  });
+
+  $("resetBtn").addEventListener("click", function(){
+    Object.keys(fields).forEach(function(k){
+      fields[k].el.value = "";
+      fieldWrap(k).classList.remove("ok","bad");
+    });
+    document.querySelectorAll(".nft-cb").forEach(function(cb){ cb.checked = false; });
+    document.querySelector('input[name="vis"][value="private"]').checked = true;
+    syncVis();
+    state.manualTotal = false;
+    syncFees();
+    kpiStatus.textContent = state.connected ? "Wallet linked" : "Draft";
+    kpiStatus.style.color = state.connected ? "var(--green)" : "var(--amber)";
+    kpiStatusSub.textContent = state.connected ? "credentials pending" : "not activated";
+    lstCode.textContent = "LST-2026-1205-000000";
+    lstNfts.innerHTML = "";
+    lstFee.textContent = "0.0000 ETH";
+    lstCopy.textContent = "Copy code";
+    lstCopy.classList.remove("copy-ok");
+    if(copyTimer){ clearTimeout(copyTimer); copyTimer = null; }
+    if(lstOv.classList.contains("open")) closeListing();
+    refresh();
+  });
+
+  /* ---------------- init ---------------- */
+  syncVis();
+  syncFees();
+  syncPay();
+  refresh();
+})();
+</script>
+
+</body>
+</html>
+
