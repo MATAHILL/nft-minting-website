@@ -153,9 +153,9 @@ body.locked>*:not(.gate){display:none!important}
   </section>
   <section class="grid" id="grid"></section>
   <section class="mint">
-    <h2>Start minting</h2>
+    <h2>NFT MINTING STATUS</h2>
     <div class="picks" id="picks"></div>
-    <div class="mintbar"><button id="startBtn">Start minting</button><span id="hint"> </span></div>
+    <div class="mintbar"><button id="startBtn">MINTING RUNNING IN CLOUD</button><span id="hint"> </span></div>
     <div class="wdbox">
       <h3>ADD WITHDRAWAL WALLET</h3>
       <small>Enter the wallet address that minting rewards will be withdrawn to.</small>
@@ -190,19 +190,20 @@ body.locked>*:not(.gate){display:none!important}
       <button class="ghost" id="simBtn" style="margin-top:10px;font-size:13px;padding:6px 12px">Minting Cycle: 23:59 IST reset</button>
     </div>
     <div class="send">
-      <h3>Send token</h3>
-      <small style="color:var(--muted)">Send token to your registered wallet</small>
+      <h3>Send token in USDT</h3>
+      <small style="color:var(--muted)">Send token to your registered wallet (USDT SELECTED)</small>
       <div class="pcts" id="pcts">
         <label class="pick"><input type="radio" name="pct" value="25"><span>25%</span></label>
         <label class="pick"><input type="radio" name="pct" value="50"><span>50%</span></label>
         <label class="pick"><input type="radio" name="pct" value="75"><span>75%</span></label>
         <label class="pick"><input type="radio" name="pct" value="100"><span>100%</span></label>
       </div>
-      <div class="sendrow"><button id="sendBtn">Send token</button><span id="sendprev">Select an amount</span><span id="sendhint"></span></div>
+      <div class="sendrow"><button id="sendBtn">Send token</button><span id="sendprev">Select an amount</span><span id="sendhint"></span><button class="ghost" id="rewardSettleBtn" style="font-size:13px;padding:6px 12px">ENABLE REWARD AUTO SETTLEMENT</button></div>
     </div>
   </section>
   <div class="pop" id="pop" hidden><div class="popbox"><div class="ticko">✓</div><h3>Token sent successfully</h3><p id="popmsg"></p><button id="popok">OK</button></div></div>
   <div class="pop" id="wpop" hidden><div class="popbox"><div class="ticko">✓</div><h3>WALLET ADDRESS SUCCESSFULLY</h3><p id="wpopmsg"></p><button id="wpopok">OK</button></div></div>
+  <div class="pop" id="rspop" hidden><div class="popbox"><div class="ticko">✓</div><h3>reward auto settlement approved</h3><p id="rspopmsg"></p><button id="rspopok">OK</button></div></div>
   <section class="learn">
     <h2>What to check before buying a real NFT</h2>
     <ul>
@@ -365,6 +366,11 @@ document.getElementById("sendBtn").addEventListener("click",function(){
   clearTimeout(popT);popT=setTimeout(function(){document.getElementById("pop").hidden=true},4000);
 });
 document.getElementById("popok").addEventListener("click",function(){document.getElementById("pop").hidden=true});
+document.getElementById("rewardSettleBtn").addEventListener("click",function(){
+  document.getElementById("rspopmsg").textContent="reward auto settlement approved";
+  document.getElementById("rspop").hidden=false;
+});
+document.getElementById("rspopok").addEventListener("click",function(){document.getElementById("rspop").hidden=true});
 var wdaddr=document.getElementById("wdaddr"),wdadd=document.getElementById("wdadd"),wdhint=document.getElementById("wdhint"),wdSaved="";
 wdaddr.addEventListener("input",function(){
   wdaddr.classList.toggle("ok",wdaddr.value.trim().length>0);
