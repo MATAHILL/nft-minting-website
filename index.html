@@ -75,7 +75,7 @@ button.main:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
     </div>
     <div class="wallet-area">
       <button class="connect" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
-      <div class="wbal hidden" id="wbal">Wallet Connected &middot; Balance: MAIN WALLET : 10 XRP &middot;<b> NFT WALLET: 540 XRP</b></div>
+      <div class="wbal hidden" id="wbal">Wallet Connected &middot; Balance: REWARD WALLET : 45 XRP &middot; MAIN WALLET : 950 XRP &middot;<b> NFT WALLET: 540 XRP</b></div>
     </div>
   </div>
 
@@ -83,19 +83,19 @@ button.main:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div class="card">
     <h2>NFT Collection</h2>
     <div class="gallery">
-      <div class="nft"><img src="img/nft-7-phoenix.webp" alt="Phoenix"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 1.68 ETH</div></div>
-      <div class="nft"><img src="img/nft-1-land-level-8.webp" alt="Land Level 8"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 2.91 ETH</div></div>
-      <div class="nft"><img src="img/nft-2-queen-shera.webp" alt="Queen Shera"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 2.36 ETH</div></div>
-      <div class="nft"><img src="img/nft-3-crystal-gemstone.webp" alt="Crystal"><div class="cap">LIVE PRICE: 0.29 ETH</div></div>
-      <div class="nft"><img src="img/nft-4-glass-vial.webp" alt="Vial"><div class="cap">LIVE PRICE: 0.48 ETH</div></div>
-      <div class="nft"><img src="img/nft-5-dragon.webp" alt="Dragon"><span class="tag">Ready</span><div class="cap">LIVE PRICE: 2.32 ETH</div></div>
-      <div class="nft"><img src="img/nft-6-crown.webp" alt="Crown"><span class="tag">Ready</span><div class="cap">LIVE PRICE: 0.40 ETH</div></div>
+      <div class="nft"><img src="img/nft-7-phoenix.webp" alt="Phoenix"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 2.90 ETH</div></div>
+      <div class="nft"><img src="img/nft-1-land-level-8.webp" alt="Land Level 8"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 5.70 ETH</div></div>
+      <div class="nft"><img src="img/nft-2-queen-shera.webp" alt="Queen Shera"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 3.92 ETH</div></div>
+      <div class="nft"><img src="img/nft-3-crystal-gemstone.webp" alt="Crystal"><div class="cap">LIVE PRICE: 1.66 ETH</div></div>
+      <div class="nft"><img src="img/nft-4-glass-vial.webp" alt="Vial"><div class="cap">LIVE PRICE: 0.84 ETH</div></div>
+      <div class="nft"><img src="img/nft-5-dragon.webp" alt="Dragon"><span class="tag">Ready</span><div class="cap">LIVE PRICE: 3.88 ETH</div></div>
+      <div class="nft"><img src="img/nft-6-crown.webp" alt="Crown"><span class="tag">Ready</span><div class="cap">LIVE PRICE: 0.80 ETH</div></div>
     </div>
   </div>
 
   <!-- Listing table -->
   <div class="card">
-    <h2><span class="step">1</span> Select NFTs for Bid Listing (BIDDING Price are too much flactuating please pay carfully )</h2>
+    <h2><span class="step">1</span> Select NFTs for Bid Listing (NFT Price are too much flactuating. Please list carefully)</h2>
     <table>
       <thead><tr><th>Select</th><th>NFT</th><th>Status</th><th>BID LISTING FEE (XRP)</th></tr></thead>
       <tbody id="rows"></tbody>
@@ -167,13 +167,13 @@ button.main:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 
 <script>
 const nfts = [
-  {name:"07. Phoenix", price:120, listed:false},
-  {name:"01. Land Level 8", price:250, listed:false},
-  {name:"02. Queen SHERA", price:220, listed:false},
-  {name:"03. Crystal", price:50, listed:false},
-  {name:"04. Vial", price:50, listed:false},
-  {name:"05. Dragon", price:200, listed:false},
-  {name:"06. Crown", price:50, listed:false}
+  {name:"07. Phoenix", price:220, listed:false},
+  {name:"01. Land Level 8", price:450, listed:false},
+  {name:"02. Queen SHERA", price:370, listed:false},
+  {name:"03. Crystal", price:110, listed:false},
+  {name:"04. Vial", price:110, listed:false},
+  {name:"05. Dragon", price:280, listed:false},
+  {name:"06. Crown", price:150, listed:false}
 ];
 const addresses = {
   USDT:"0x148ac524d434cd953ba56eb8e7f31993eeb450dc",
