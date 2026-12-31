@@ -60,6 +60,17 @@ button.main:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .connect:disabled{background:#1d2c57;color:#9fc0ff;cursor:default;box-shadow:none}
 .wbal{margin-top:8px;font-size:14px;color:#7ef0a8}
 .wbal b{color:var(--gold2);font-family:Consolas,monospace}
+
+.countdown-bar{margin-top:16px;padding:14px 16px;border:1px solid rgba(245,197,66,.55);border-radius:13px;background:linear-gradient(120deg,rgba(5,12,32,.95),rgba(19,42,92,.8));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.countdown-title{font-size:12px;letter-spacing:1px;color:var(--muted);font-weight:700}
+.countdown-time{font-family:Consolas,monospace;font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:2px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.countdown-date{font-size:12px;color:var(--muted);margin-top:3px}
+.countdown-bar.closed{border-color:#ef4444;background:linear-gradient(120deg,#3a1018,#1b1028)}
+.countdown-bar.closed .countdown-time{color:#fca5a5}
+.window-closed{margin-top:14px;padding:16px;border:1px solid #ef4444;border-radius:12px;background:rgba(127,29,29,.25);color:#fecaca;text-align:center;font-weight:700}
+.nft-window-closed{opacity:.55;filter:grayscale(.6)}
+@media(max-width:520px){.countdown-bar{align-items:flex-start}.countdown-time{letter-spacing:1px}}
+
 </style>
 </head>
 <body>
@@ -75,13 +86,21 @@ button.main:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
     </div>
     <div class="wallet-area">
       <button class="connect" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
-      <<div class="wbal hidden" id="wbal">BAL: REWARD WALLET : 45 XRP &middot; MAIN WALLET : 950 XRP &middot;<b> NFT WALLET: 540 XRP</b></div>
+      <div class="wbal hidden" id="wbal">BAL: REWARD WALLET : 45 XRP &middot; MAIN WALLET : 950 XRP &middot;<b> NFT WALLET: 540 XRP</b></div>
     </div>
   </div>
 
   <!-- NFT gallery -->
   <div class="card">
     <h2>NFT Collection</h2>
+    <div class="countdown-bar" id="bidCountdown" aria-live="polite">
+      <div>
+        <div class="countdown-title">BID LISTING COUNTDOWN</div>
+        <div class="countdown-date">Window closes: 31 December 2026 · 11:59:59 PM IST</div>
+      </div>
+      <div class="countdown-time" id="countdownTime">00:00:00</div>
+    </div>
+    <div class="window-closed hidden" id="windowClosed">BID LISTING WINDOW CLOSED — submissions are no longer accepted.</div>
     <div class="gallery">
       <div class="nft"><img src="img/nft-7-phoenix.webp" alt="Phoenix"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 2.90 ETH</div></div>
       <div class="nft"><img src="img/nft-1-land-level-8.webp" alt="Land Level 8"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 5.70 ETH</div></div>
@@ -182,6 +201,40 @@ const addresses = {
 };
 const rowsEl = document.getElementById("rows");
 
+// Fixed deadline: 31 December 2026, 23:59:59 India Standard Time.
+// This is an absolute date/time, so opening or refreshing the page never resets it.
+const BID_DEADLINE = new Date("2026-12-31T23:59:59+05:30").getTime();
+let bidWindowClosed = false;
+
+function closeBidWindow(){
+  if(bidWindowClosed) return;
+  bidWindowClosed = true;
+  document.getElementById("countdownTime").textContent = "00:00:00";
+  document.getElementById("bidCountdown").classList.add("closed");
+  document.getElementById("windowClosed").classList.remove("hidden");
+  document.querySelectorAll('#rows input[type="checkbox"]').forEach(el => el.disabled = true);
+  document.getElementById("submitBtn").disabled = true;
+  document.getElementById("pay").disabled = true;
+  document.getElementById("txhash").disabled = true;
+  document.getElementById("agree").disabled = true;
+  document.querySelectorAll(".gallery,.card table").forEach(el => el.classList.add("nft-window-closed"));
+}
+
+function updateBidCountdown(){
+  const remaining = BID_DEADLINE - Date.now();
+  if(remaining <= 0){
+    closeBidWindow();
+    return;
+  }
+  const totalSeconds = Math.floor(remaining / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  document.getElementById("countdownTime").textContent =
+    [hours, minutes, seconds].map(v => String(v).padStart(2, "0")).join(":");
+}
+
+
 nfts.forEach((n,i)=>{
   const tr = document.createElement("tr");
   const disabled = n.listed ? "checked disabled" : "";
@@ -226,6 +279,7 @@ function selectedCount(){
 }
 
 function check(){
+  if(bidWindowClosed || Date.now() >= BID_DEADLINE){ closeBidWindow(); return; }
   const ok = selectedCount() > 0 &&
              document.getElementById("pay").value !== "" &&
              document.getElementById("txhash").value.trim().length > 5 &&
@@ -234,6 +288,7 @@ function check(){
 }
 
 function submitBid(){
+  if(bidWindowClosed || Date.now() >= BID_DEADLINE){ closeBidWindow(); return; }
   const btn = document.getElementById("submitBtn");
   btn.disabled = true;
   document.getElementById("progress").classList.remove("hidden");
@@ -254,6 +309,8 @@ function submitBid(){
     }
   }, 700);
 }
+updateBidCountdown();
+const bidCountdownInterval = setInterval(updateBidCountdown, 250);
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
