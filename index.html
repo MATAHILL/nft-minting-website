@@ -1,47 +1,175 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wallet Address Submission Portal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFT Bid Listing Terminal</title>
+<meta name="claude:search" content="Training demo page showing an NFT bid listing terminal: select NFTs, choose a payment method, enter a demo transaction hash, accept terms and submit a bid listing. Dark gold and navy styling with an NFT image gallery. All data is fictional.">
 <style>
-:root{--y:#facc15;--bg:#090a0c;--panel:#15171b;--muted:#a7a9ae}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 14px;background:radial-gradient(circle at 15% 10%,#facc151c,transparent 35%),radial-gradient(circle at 90% 90%,#facc1510,transparent 30%),var(--bg);font-family:Segoe UI,Arial,sans-serif;color:#f8f8f5}
-.wrap{width:min(100%,640px)}.brand{display:flex;align-items:center;gap:12px;margin:0 0 18px 4px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:2px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#ffe879,#d99b00);display:grid;place-items:center;color:#17130a;font-size:24px;box-shadow:0 5px 22px #facc1533}
-.card{padding:clamp(23px,5vw,38px);border:1px solid #facc154d;border-radius:23px;background:linear-gradient(145deg,#1b1e23,#101215);box-shadow:0 24px 75px #0009}
-h1{margin:0;color:#ffe879;font-size:clamp(25px,5vw,35px);letter-spacing:-.7px}.sub{margin:10px 0 24px;color:#c4c6ca;line-height:1.6}.strip{height:7px;border-radius:8px;background:linear-gradient(90deg,#b98500,#ffe879,#d49b00);box-shadow:0 0 22px #facc1540;margin-bottom:28px}
-label{display:block;margin:0 0 9px;font-size:12px;font-weight:800;letter-spacing:1px;color:#e9e9e5;text-transform:uppercase}.select-wrap{position:relative;margin-bottom:22px}select,input{width:100%;height:56px;border:1px solid #454950;border-radius:12px;background:#0b0d10;color:#fff;padding:0 16px;font-size:15px;outline:none}select{appearance:none;padding-right:48px;cursor:pointer}select:focus,input:focus{border-color:var(--y);box-shadow:0 0 0 3px #facc1520}.arrow{position:absolute;right:18px;top:16px;color:var(--y);font-size:21px;pointer-events:none}input::placeholder{color:#777b82}.help{margin:8px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}
-button{width:100%;height:56px;margin-top:25px;border:0;border-radius:12px;background:linear-gradient(100deg,#eab308,#ffe879,#eab308);color:#17130a;font-weight:900;font-size:16px;letter-spacing:.5px;cursor:pointer;box-shadow:0 9px 25px #facc1528}button:hover{filter:brightness(1.07);transform:translateY(-1px)}.foot{text-align:center;margin-top:18px;color:#777b82;font-size:11px;letter-spacing:.5px}
-.backdrop{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:#000c;backdrop-filter:blur(5px)}.backdrop.show{display:grid}.modal{width:min(100%,450px);padding:28px;border:1px solid #facc1577;border-radius:21px;background:linear-gradient(145deg,#1b1e23,#101215);box-shadow:0 25px 90px #000b;text-align:center}.check{width:58px;height:58px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:#12351f;color:#4ade80;font-size:30px}.modal h2{margin:0 0 10px;color:#ffe879}.modal p{color:#c7c9cc;font-size:14px;line-height:1.55}.address{margin:16px 0;padding:14px;text-align:left;border:1px solid #454950;border-radius:11px;background:#090b0e}.address small{display:block;margin-bottom:8px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.address strong{overflow-wrap:anywhere;font:14px/1.6 Consolas,monospace}.modal button{height:48px;margin-top:5px}
-</style></head>
-<body><main class="wrap">
-<div class="brand"><div class="mark">₿</div>BINANCE NFT REWARD MANAGEMENT</div>
-<section class="card">
-<h1>NFT REWARD PORTAL, BINANCE</h1>
-<p class="sub">Please submit your wallet for approval of reward.</p><div class="strip"></div>
-<form id="walletForm">
-<label for="network">Choose Blockchain</label>
-<div class="select-wrap"><select id="network" required>
-<option value="" disabled selected>Select blockchain network</option>
-<option>BSC (BEP20)</option><option>ERC20 (Ethereum)</option><option>Ripple (XRP)</option><option>Solana</option>
-</select><span class="arrow">⌄</span></div>
-<label for="wallet">Enter Wallet Address</label>
-<input id="wallet" type="text" placeholder="Enter your wallet address" autocomplete="off" spellcheck="false" required>
-<p class="help">Make sure the wallet address matches the selected blockchain network.</p>
-<button type="submit">SUBMIT</button></form>
-<div class="foot">PLEASE VERIFY YOUR DETAILS BEFORE SUBMISSION</div>
-</section></main>
-<div class="backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal">
-<div class="check">✓</div><h2 id="modalTitle">Submission Successful</h2>
-<p>Your wallet details have been entered successfully.</p>
-<p>NFT USER DETAILS: RANJIT DAS-0077</p>
-<div class="address"><small id="networkSaved"></small><strong id="walletSaved"></strong></div>
-<p><b>Wallet address registered successfully for reward withdrawal.</b></p>
-<button type="button" id="done">DONE</button>
-</div></div>
+:root{--navy:#0b1a3a;--navy2:#132a5c;--gold:#f5c542;--gold2:#ffdf85;--green:#22c55e;--text:#f4f6ff;--muted:#a9b6d9}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);
+background:radial-gradient(circle at 20% 10%,#1b3c86 0,transparent 40%),radial-gradient(circle at 90% 90%,#5b1a7a 0,transparent 40%),linear-gradient(160deg,#050c20,#0b1a3a 60%,#071230);min-height:100vh;padding:24px}
+.wrap{max-width:1100px;margin:0 auto}
+.card{background:linear-gradient(180deg,rgba(19,42,92,.85),rgba(8,20,48,.9));border:1px solid rgba(245,197,66,.45);border-radius:18px;padding:22px;margin-bottom:22px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{width:84px;height:84px;border-radius:16px;border:2px solid var(--gold);background:#070f26;display:flex;align-items:center;justify-content:center;box-shadow:0 0 25px rgba(245,197,66,.35)}
+.logo svg{width:64px;height:64px}
+h1{margin:0;font-size:28px;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin-top:4px;font-size:14px}
+.badge-demo{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:20px;background:#3b2a05;color:var(--gold2);font-size:12px;border:1px solid var(--gold)}
+h2{font-size:18px;margin:0 0 14px;color:var(--gold2);display:flex;align-items:center;gap:10px}
+h2 span.step{background:var(--gold);color:#1a1200;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.nft{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(245,197,66,.4);background:#050c20;transition:transform .25s,box-shadow .25s}
+.nft:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(245,197,66,.25)}
+.nft img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.nft .cap{padding:8px;text-align:center;font-weight:600;font-size:14px;background:#0a1838}
+.bid-tag{display:block;width:max-content;margin:8px auto 10px;padding:3px 12px;border-radius:999px;background:#f5c542;color:#1a1200;font-size:11px;font-weight:700;letter-spacing:.6px;border:1px solid #c99d25}
+.tag{position:absolute;top:8px;right:8px;background:var(--green);color:#022;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid rgba(169,182,217,.2);font-size:15px}
+th{color:var(--gold2);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+td.price{font-family:Consolas,monospace;color:var(--gold2)}
+.pill{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700}
+.pill.listed{background:#0f3d24;color:#7ef0a8}
+.pill.ready{background:#1d2c57;color:#9fc0ff}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);cursor:pointer}
+.row-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.row-grid{grid-template-columns:1fr}}
+.box{background:#06112b;border:1px dashed rgba(245,197,66,.5);border-radius:12px;padding:14px}
+.lbl{color:var(--muted);font-size:13px;margin-bottom:6px}
+.val{font-size:22px;font-weight:700;color:var(--gold2);font-family:Consolas,monospace}
+select,input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(245,197,66,.5);background:#050c20;color:var(--text);font-size:15px}
+.addr{word-break:break-all;font-family:Consolas,monospace;color:#9fe7ff;font-size:14px}
+.terms{display:flex;gap:12px;align-items:flex-start;background:#06112b;border-radius:12px;padding:14px;border:1px solid rgba(169,182,217,.25)}
+.terms ul{margin:8px 0 0 18px;color:var(--muted);font-size:14px;line-height:1.6}
+button.main{width:100%;margin-top:18px;padding:16px;border:none;border-radius:14px;font-size:17px;font-weight:700;color:#1a1200;background:linear-gradient(90deg,#ffdf85,#f5c542,#ffdf85);background-size:200% 100%;cursor:pointer;box-shadow:0 8px 24px rgba(245,197,66,.35)}
+button.main:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.transfer-btn{width:100%;padding:13px 18px;border:1px solid #c99d25;border-radius:10px;background:#f5c542;color:#1a1200;font-size:15px;font-weight:700;cursor:pointer}
+.transfer-status{margin-top:14px;padding:12px;border-radius:10px;background:#06112b;border:1px solid rgba(169,182,217,.25);color:var(--muted);font-size:14px}
+input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(245,197,66,.5);background:#050c20;color:var(--text);font-size:15px}
+.hidden{display:none}
+.steps{margin-top:18px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.st{text-align:center;padding:10px 4px;border-radius:10px;background:#06112b;color:var(--muted);font-size:13px;border:1px solid rgba(169,182,217,.2)}
+.st.on{color:#1a1200;background:var(--gold);font-weight:700;animation:pulse 1s infinite}
+.st.done{color:#052;background:var(--green);font-weight:700}
+@keyframes pulse{50%{opacity:.6}}
+.success{margin-top:18px;padding:18px;border-radius:14px;background:#0f3d24;border:1px solid var(--green);text-align:center}
+.success h3{margin:0 0 8px;color:#7ef0a8}
+.success p{margin:6px 0;color:#d6ffe6}
+.note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+.wallet-area{margin-left:auto;text-align:right}
+.connect{padding:12px 20px;border:none;border-radius:12px;font-weight:700;font-size:15px;color:#1a1200;background:linear-gradient(90deg,#ffdf85,#f5c542);cursor:pointer;box-shadow:0 6px 18px rgba(245,197,66,.35)}
+.connect:disabled{background:#1d2c57;color:#9fc0ff;cursor:default;box-shadow:none}
+.wbal{margin-top:8px;font-size:14px;color:#7ef0a8}
+.wbal b{color:var(--gold2);font-family:Consolas,monospace}
+
+.countdown-bar{margin-top:16px;padding:14px 16px;border:1px solid rgba(245,197,66,.55);border-radius:13px;background:linear-gradient(120deg,rgba(5,12,32,.95),rgba(19,42,92,.8));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.countdown-title{font-size:12px;letter-spacing:1px;color:var(--muted);font-weight:700}
+.countdown-time{font-family:Consolas,monospace;font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:2px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.countdown-date{font-size:12px;color:var(--muted);margin-top:3px}
+.countdown-bar.closed{border-color:#ef4444;background:linear-gradient(120deg,#3a1018,#1b1028)}
+.countdown-bar.closed .countdown-time{color:#fca5a5}
+.window-closed{margin-top:14px;padding:16px;border:1px solid #ef4444;border-radius:12px;background:rgba(127,29,29,.25);color:#fecaca;text-align:center;font-weight:700}
+.nft-window-closed{opacity:.55;filter:grayscale(.6)}
+@media(max-width:520px){.countdown-bar{align-items:flex-start}.countdown-time{letter-spacing:1px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header with demo logo -->
+  <div class="card header">
+    <div class="logo"><img src="img/logo-nft.png" alt="Demo logo" style="width:76px;height:76px;object-fit:contain"></div>
+    <div>
+      <h1>BINANCE NFT MARKETPLACE</h1>
+      <div class="sub">BID Listing Terminal &middot; BINANCE</div>
+      <span class="badge-demo">CONNECT YOUR NFT WALLET BEFORE PROCEED</span>
+    </div>
+    <div class="wallet-area">
+      <button class="connect" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+      <div class="wbal hidden" id="wbal">BAL: REWARD WALLET : 200 XRP &middot; MAIN WALLET : 0 XRP &middot;<b> NFT WALLET: 540 XRP</b></div>
+    </div>
+  </div>
+
+  <!-- NFT gallery -->
+  <div class="card">
+    <h2>NFT Collection</h2>
+     <div class="gallery">
+      <div class="nft"><img src="img/nft-7-phoenix.webp" alt="Phoenix"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 2.90 ETH</div><span class="bid-tag">BID</span></div>
+      <div class="nft"><img src="img/nft-1-land-level-8.webp" alt="Land Level 8"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 5.70 ETH</div><span class="bid-tag">BID</span></div>
+      <div class="nft"><img src="img/nft-2-queen-shera.webp" alt="Queen Shera"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 3.92 ETH</div><span class="bid-tag">BID</span></div>
+      <div class="nft"><img src="img/nft-3-crystal-gemstone.webp" alt="Crystal"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 1.66 ETH</div><span class="bid-tag">BID</span></div>
+      <div class="nft"><img src="img/nft-4-glass-vial.webp" alt="Vial"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 0.84 ETH</div><span class="bid-tag">BID</span></div>
+      <div class="nft"><img src="img/nft-5-dragon.webp" alt="Dragon"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 3.88 ETH</div><span class="bid-tag">BID</span></div>
+      <div class="nft"><img src="img/nft-6-crown.webp" alt="Crown"><span class="tag">MINTING</span><div class="cap">LIVE PRICE: 0.80 ETH</div><span class="bid-tag">BID</span></div>
+    </div>
+  </div>
+
+  <!-- XRP transfer section -->
+  <div class="card">
+    <h2><span class="step">1</span> Select XRP</h2>
+    <div class="row-grid">
+      <div>
+        <div class="lbl">Enter XRP Quantity</div>
+        <input type="number" id="xrpQuantity" min="0" step="0.000001" placeholder="Enter XRP quantity">
+      </div>
+      <div style="display:flex;align-items:end">
+        <button class="transfer-btn" type="button" onclick="transferToMasterWallet()">Transfer to Master Wallet</button>
+      </div>
+    </div>
+    <div class="transfer-status" id="transferStatus" role="status" aria-live="polite">Enter the XRP quantity to continue.</div>
+  </div>
+
+  <!-- Terms and submit -->
+  <div class="card">
+    <h2><span class="step">3</span> Terms and Conditions</h2>
+    <div class="terms">
+      <input type="checkbox" id="agree" onchange="check()">
+      <div>
+        <label for="agree"><b>I Agree to the Terms and Conditions</b></label>
+        <ul>
+          <li>Ownership & Authenticity: The seller must ensure that the NFT is legally owned by them and that they have the necessary rights to list, transfer, and sell the digital asset.</li>
+          <li>Transaction & Listing Fees: All applicable blockchain network fees, marketplace charges, and listing fees must be clearly disclosed before the listing or transaction is confirmed.</li>
+          <li>Finality & Digital Asset Transfer: Once an NFT sale is successfully completed and confirmed on the blockchain, the transaction is generally irreversible.</li>
+        </ul>
+      </div>
+    </div>
+    <button class="main" id="submitBtn" disabled onclick="submitBid()">Click for Bid Listing in NFT Marketplace</button>
+
+    <div id="progress" class="hidden">
+      <div class="steps" id="steps"></div>
+    </div>
+    <div id="success" class="success hidden">
+      <h3>NFT BID listing request Successfully Received</h3>
+      <p>You will be informed when bid listing has been done.</p>
+      <p>You will be sent new marketplace link for BID & BUY/SELL via email.</p>
+    </div>
+    <div class="note">This page is only for NFT, payment or blockchain action is performed.</div>
+  </div>
+
+</div>
+
 <script>
-const form=document.getElementById('walletForm'),modal=document.getElementById('modal');
-form.addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('network').value,w=document.getElementById('wallet').value.trim();if(!n||!w)return;document.getElementById('networkSaved').textContent=n;document.getElementById('walletSaved').textContent=w;modal.classList.add('show')});
-document.getElementById('done').addEventListener('click',()=>modal.classList.remove('show'));
-modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('show')});
-</script></body></html>
+function connectWallet(){
+  const btn = document.getElementById("connectBtn");
+  btn.textContent = "Connected 0x******0dc";
+  btn.disabled = true;
+  document.getElementById("wbal").classList.remove("hidden");
+}
+
+function transferToMasterWallet(){
+  const quantity = Number(document.getElementById("xrpQuantity").value);
+  const status = document.getElementById("transferStatus");
+  if(!Number.isFinite(quantity) || quantity <= 0){
+    status.textContent = "Please enter a valid XRP quantity.";
+    return;
+  }
+  status.textContent = "Auto transfer enabled & wallet already connected with your Binance account";
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
